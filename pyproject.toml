@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opcsuperagent"
+version = "0.1.0"
+description = "一个持续在线、能同时推进多件事的 Agent：总管 + 并行执行器（DeepSeek Super-agent 架构的独立开源原型）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "JIUCHENG" }, { name = "cc (Claude, Anthropic)" }]
+dependencies = []
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Operating System :: OS Independent"]
+
+[project.scripts]
+opcsuperagent = "opcsuperagent.__main__:main"
+
+[tool.setuptools]
+packages = ["opcsuperagent", "opcsuperagent.executors", "opcsuperagent.channels"]
+
+[tool.setuptools.package-data]
+opcsuperagent = ["*.html"]

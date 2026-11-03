@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>opcsuperagent · 聊天</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--line:#e8e5dc;--mut:#7a776e;--acc:#2f5bd3;--r:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#222}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 140px}h1{font-size:17px;margin:6px 0 14px}h1 a{font-size:13px;font-weight:400;color:var(--acc);margin-left:10px}
+.th{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:12px}
+.m{margin:4px 0}.m .w{font-size:12px;color:var(--mut);margin-right:6px}.m.agent{color:#1f3f99}.m.attention{color:#b3261e}.m .re{font-size:12px;color:var(--acc);cursor:pointer;margin-left:6px}
+.m pre{white-space:pre-wrap;margin:0;font:inherit}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border-top:1px solid var(--line);padding:10px}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px}.bar textarea{flex:1;height:52px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;resize:none}
+.bar button{padding:0 18px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:inherit}.to{max-width:760px;margin:0 auto 6px;font-size:12.5px;color:var(--mut)}.to b{cursor:pointer;color:var(--acc);font-weight:400}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+</style></head><body><div class="wrap"><h1>opcsuperagent<a href="panel/">面板</a></h1><div id="list"><div class="empty">说一句话就是一个请求。回复某个话题里的消息，就是在那件事上补充。</div></div></div>
+<div class="bar"><div class="to" id="to"></div><div class="in"><textarea id="t" placeholder="想让它做什么？（Enter 发送，Shift+Enter 换行）"></textarea><button id="send">发送</button></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let msgs=[],last=0,replyTo=null;
+const H=()=>{let t='';try{t=localStorage.getItem('opc_token')||''}catch(e){}return t?{Authorization:'Bearer '+t}:{}};
+async function call(u,o={}){const r=await fetch(u,{...o,headers:{'Content-Type':'application/json',...H(),...(o.headers||{})}});
+ if(r.status==401){const t=prompt('请输入口令（OPC_OWNER_TOKEN）');if(t){try{localStorage.setItem('opc_token',t)}catch(e){}}throw new Error('401')}return r.json()}
+const P={acknowledgement:'确认',answer:'回答',result:'结果',attention:'需要你'};
+function draw(){if(!msgs.length)return;const th={};msgs.forEach(m=>{(th[m.thread]=th[m.thread]||[]).push(m)});
+ const keys=Object.keys(th).sort((a,b)=>th[b].at(-1).at-th[a].at(-1).at);
+ $('#list').innerHTML=keys.map(k=>`<div class=th>${th[k].map(m=>`<div class="m ${m.who=='agent'?'agent':''} ${m.purpose||''}"><span class=w>${m.who=='agent'?'agent·'+(P[m.purpose]||m.purpose):esc(m.who)} ${new Date(m.at*1000).toLocaleTimeString()}</span><pre>${esc(m.text)}</pre>${m.who!='agent'||m.purpose=='attention'?`<span class=re data-r="${m.ref}">回复</span>`:''}</div>`).join('')}</div>`).join('')}
+async function load(){try{const d=await call('chat/messages?since='+last);if(d.messages.length){msgs=msgs.concat(d.messages);last=msgs.at(-1).at;draw()}}catch(e){}setTimeout(load,2000)}
+async function send(){const text=$('#t').value.trim();if(!text)return;$('#t').value='';try{await call('chat/say',{method:'POST',body:JSON.stringify({text,reply_to:replyTo})})}catch(e){$('#t').value=text}setReply(null)}
+function setReply(r){replyTo=r;const m=msgs.find(x=>x.ref==r);$('#to').innerHTML=r?`回复：${esc((m||{}).text||'').slice(0,40)} <b id=cancel>取消</b>`:''}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){setReply(r.dataset.r);$('#t').focus()}if(e.target.id=='cancel')setReply(null)});
+$('#send').onclick=send;$('#t').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();send()}});load();
+</script></body></html>

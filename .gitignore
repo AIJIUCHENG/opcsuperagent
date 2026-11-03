@@ -1,0 +1,16 @@
+# 本机配置与口令（不要提交）
+opc-config/
+secrets.env
+# 运行数据
+opc-data/
+*.db
+*.db-wal
+*.db-shm
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/

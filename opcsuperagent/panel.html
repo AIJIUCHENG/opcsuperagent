@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>opcsuperagent · 面板</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e6e3dc;--acc:#2f5bd3;--acc2:#e8eefc;--ok:#1a7f37;--warn:#b25e00;--bad:#c62828;--r:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 20px 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:19px;margin:0}.mut{color:var(--mut)}.small{font-size:12.5px}
+.tabs{display:flex;gap:4px;margin:16px 0 14px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:8px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+h2{font-size:15px;margin:18px 0 8px}.q{font-size:12px;color:var(--mut);font-weight:400;margin-left:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.need{border-left:4px solid var(--warn);margin:8px 0;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.need .t{flex:1;min-width:15rem}
+.need b{font-size:14.5px}.need .ask{margin-top:4px}.need input{flex:1;min-width:12rem;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
+.quiet{color:var(--ok);background:#eef7f0;border-radius:var(--r);padding:10px 14px}
+.prob{border-left:4px solid var(--bad);margin:8px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.m h3{margin:0 0 6px;font-size:13px;color:#444}.m .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.m .row>span:first-child{white-space:nowrap;margin-right:12px}.row{display:flex;justify-content:space-between;font-size:13px;padding:2px 0;border-bottom:1px dashed #f0eee8}
+.m .row:last-child{border:0}.m a{color:var(--acc);text-decoration:none;cursor:pointer}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#f0eee8;margin:6px 0 8px}.bar i{display:block}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}th{background:#faf9f6;color:#555;font-weight:600;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:#faf9f6}tr:last-child td{border-bottom:0}
+.st{display:inline-block;font-size:12px;padding:0 8px;border-radius:99px;background:#f0eee8;white-space:nowrap}.st.person{background:#fff1e0;color:var(--warn)}.st.working{background:var(--acc2);color:var(--acc)}.st.ended{color:var(--mut)}
+.seg{display:inline-flex;gap:0}.seg button{border:1px solid var(--line);background:#fff;padding:3px 12px;font:inherit;font-size:12.5px;cursor:pointer}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button+button{border-left:0}.seg button.on{background:var(--acc2);color:var(--acc)}
+button.b{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.danger{color:var(--bad)}
+dialog{border:0;padding:0;border-radius:14px;width:min(760px,96vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(20,22,26,.4)}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}.dh b{font-size:16px}.dh .x{margin-left:auto;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}
+.db{padding:6px 18px 20px;overflow:auto;max-height:calc(90vh - 52px)}.kv{display:grid;grid-template-columns:6em 1fr;gap:3px 12px;font-size:13.5px}.kv span:nth-child(odd){color:var(--mut)}
+.tl{border-left:2px solid var(--line);margin:6px 0 0 6px;padding-left:14px}.tl div{position:relative;padding:3px 0;font-size:13px}.tl div::before{content:"";position:absolute;left:-19px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.tl .k{color:var(--mut);font-size:12px;margin-right:6px}code{background:#f0eee8;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>opcsuperagent · 面板</h1><span class="mut small" id="upd"></span><span class="mut small" id="ro"></span></header>
+<div class="tabs" id="tabs"><button data-t="ov" class="on">概览</button><button data-t="tk">工单</button><button data-t="th">话题</button><button data-t="ev">评估</button></div>
+<div id="view"></div>
+</div>
+<dialog id="dlg"><div class="dh"><b id="dt"></b><span id="ds"></span><button class="x" onclick="dlg.close()">×</button></div><div class="db" id="dbody"></div></dialog>
+<script>
+const base=location.pathname.replace(/[^/]*$/,''),$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago=t=>{if(!t)return'';const s=Math.round(Date.now()/1000-t);return s<60?s+' 秒前':s<3600?Math.round(s/60)+' 分钟前':s<86400?Math.round(s/3600)+' 小时前':Math.round(s/86400)+' 天前'};
+const sec=x=>x==null?'—':x<60?x+' 秒':Math.round(x/6)/10+' 分';
+const H=()=>{let t='';try{t=localStorage.getItem('opc_token')||''}catch(e){}return t?{Authorization:'Bearer '+t}:{}};
+const chk=r=>{if(r.status==401){const t=prompt('这个面板需要口令（OPC_OWNER_TOKEN）');if(t){try{localStorage.setItem('opc_token',t)}catch(e){}location.reload()}throw new Error('401')}return r.json()};
+const get=u=>fetch(base+u,{headers:H()}).then(chk),post=(u,b)=>fetch(base+u,{method:'POST',headers:{'Content-Type':'application/json',...H()},body:JSON.stringify(b||{})}).then(chk);
+let tab='ov',sub={tk:'open',th:'active',ev:''},timer;
+const stCls=s=>s.startsWith('person')?'person':s.startsWith('working')?'working':s=='ended'?'ended':'';
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));load()};
+async function load(force){clearTimeout(timer);const ae=document.activeElement;if(!force&&ae&&ae.tagName=='INPUT'&&ae.value&&$('#view').contains(ae)){timer=setTimeout(load,3000);return}try{await ({ov:ovView,tk:tkView,th:thView,ev:evView})[tab]();$('#upd').textContent='更新于 '+new Date().toLocaleTimeString()}catch(e){$('#upd').textContent='读取失败'}timer=setTimeout(load,3000)}
+
+async function ovView(){const o=await get('api/overview');const F=o.flow,FT=o.flow_text;
+ const needs=o.needs.length?o.needs.map(n=>`<div class="card need"><div class=t><b>工单 #${n.id}「${esc(n.title)}」</b> <span class="st person">${esc(n.stage_text)}</span> <span class="mut small">${ago(n.created)}开的 · ${esc(n.requester)} 请求</span>
+   <div class=ask>${esc(n.question||n.summary)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%"><input placeholder="在这里回答（等于在话题里回复）" data-ans=${n.id}><button class="b pri" data-send=${n.id}>回答</button><button class=b data-open=${n.id}>详情</button><button class="b danger" data-stop=${n.id}>停止</button></div></div>`).join('')
+   :'<div class=quiet>没有需要你的事。</div>';
+ const probs=o.problems.map(p=>`<div class="card prob"><b>${esc(p.what)}</b><div class="mut small">${esc(p.detail)}</div></div>`).join('');
+ const total=Object.values(F).reduce((a,b)=>a+b,0),colors={fanout:'#1a7f37',filtered:'#c9c4b8',queued:'#e0b14a',accept:'#2f5bd3',attach:'#5b7fe0',answer:'#8aa6ee',stop:'#c62828',ignore:'#b9c3d6'};
+ const flowRows=Object.entries(F).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class=row><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${colors[k]||'#999'};margin-right:6px"></i>${esc(FT[k]||k)}</span><a data-flow="${k}">${v}</a></div>`).join('');
+ const bar=total?`<div class=bar>${Object.entries(F).map(([k,v])=>`<i style="width:${v/total*100}%;background:${colors[k]||'#999'}"></i>`).join('')}</div>`:'';
+ const R=o.router,W=o.work,X=o.executor,G=o.gate,MODE={off:'off：只处理明确请求',observe:'observe：推断只记录',auto:'auto：推断可以开工单'};
+ $('#view').innerHTML=`<h2>现在有需要你的事吗？<span class=q>${o.needs.length} 件</span></h2>${needs}
+ ${probs?`<h2>系统问题</h2>${probs}`:''}
+ <h2>系统在做对的事吗？<span class=q>最近 ${o.hours} 小时</span></h2>
+ <div class=grid>
+  <div class="card m"><h3>消息去向</h3><div class=big>${total}</div>${bar}${flowRows||'<div class="mut small">还没有消息</div>'}</div>
+  <div class="card m"><h3>总管（Router）</h3><div class=big>${R.rounds} <span class="mut small">轮</span></div>
+   <div class=row><span>评估的消息</span><span>${R.triggers}</span></div><div class=row><span>平均每批</span><span>${R.avg_batch??'—'} 条（最多 ${R.max_batch??'—'}）</span></div>
+   <div class=row><span>每轮用时</span><span>中位 ${sec(R.med_sec)} · 90% ${sec(R.p90_sec)}</span></div>${R.errors?`<div class=row><span>出错</span><span style="color:var(--bad)">${R.errors} 轮</span></div>`:''}</div>
+  <div class="card m"><h3>工单</h3><div class=big>${W.open} <span class="mut small">进行中</span></div>
+   <div class=row><span>新开</span><a data-go="tk:all">${W.created}</a></div><div class=row><span>已完成</span><span>${W.ended_completed}</span></div>
+   <div class=row><span>无需处理</span><span>${W.ended_dropped}</span></div>${W.ended_discarded?`<div class=row><span>投机丢弃</span><span>${W.ended_discarded}</span></div>`:''}<div class=row><span>你叫停的</span><span>${W.ended_stopped}</span></div></div>
+  <div class="card m"><h3>两级过滤</h3><div class=big><a data-go="ev:inferred">${G.inferred_evals}</a> <span class="mut small">个推断候选评估</span></div>
+   <div class=row><span>接单模式</span><span>${esc(MODE[G.accept_mode]||G.accept_mode)}</span></div>
+   <div class=row><span>规则</span><span>${G.rules.length?G.rules.map(r=>esc(r.name)+(r.speculative?'（投机）':'')).join('、'):'没有'} · v${G.policy_version}</span></div>
+   <div class=row><span>其中开了工单</span><span>${G.inferred_accept}</span></div>
+   ${G.would_accept?`<div class=row><span>本会开工单（observe）</span><a data-go="ev:would_accept">${G.would_accept}</a></div>`:''}
+   ${G.speculative.started?`<div class=row><span>投机执行</span><span>${G.speculative.started} 个：交付 ${G.speculative.delivered} · 丢弃 ${G.speculative.discarded}</span></div>`:''}
+   ${G.handback||G.follow?`<div class=row><span>交回总管 / 跟随话题</span><span>${G.handback} / ${G.follow}</span></div>`:''}
+   ${G.filtered.map(f=>`<div class=row><span class="mut small">门禁：${esc(f.text)}</span><span>${f.n}</span></div>`).join('')}</div>
+  ${o.channels.length>1?`<div class="card m"><h3>信道</h3><div class=big>${o.channels.length} <span class="mut small">个来源</span></div>
+   ${o.channels.map(c=>`<div style="padding:3px 0;border-bottom:1px dashed #f0eee8;font-size:13px">${esc(c.source)} <span class="mut small">${c.structured?'结构化':'即时消息 ≤'+c.max_chars+' 字'}</span><div class="mut small">${c.threads} 个话题 · ${Object.values(c.replies).reduce((a,b)=>a+b,0)} 条回复</div></div>`).join('')}</div>`:''}
+  ${o.remote?`<div class="card m"><h3>执行端（你的电脑）</h3><div class=big>${o.remote.devices.filter(d=>d.online).length}/${o.remote.devices.length} <span class="mut small">在线</span></div>
+   ${o.remote.devices.map(d=>`<div style="padding:3px 0;border-bottom:1px dashed #f0eee8;font-size:13px">${d.online?'🟢':'⚪'} ${esc(d.name)}<div class="mut small">${d.online?(d.running.length?'在做 '+d.running.length+' 件':'空闲'):'离线 '+ago(d.last_seen)} · 做完 ${d.done} · ${esc(d.info.executor||'')} ${d.info.slots||1} 并发</div></div>`).join('')||'<div class="mut small">还没有执行端连上</div>'}
+   <div class=row><span>排队等执行端</span><span>${o.remote.queued}</span></div>${o.remote.requeued?`<div class=row><span>掉线后收回重派</span><span>${o.remote.requeued}</span></div>`:''}</div>`:''}
+  ${o.watchdog?`<div class="card m"><h3>看门狗</h3><div class=big>${Object.values(o.watchdog.by_action).reduce((a,b)=>a+b,0)} <span class="mut small">次出手</span></div>
+   <div class=row><span>状态</span><span>${o.watchdog.enabled?'在岗':'暂停中'} · ${o.watchdog.last_check?ago(o.watchdog.last_check)+'巡检':'还没巡检'}</span></div>
+   ${Object.entries(o.watchdog.by_action).map(([k,v])=>`<div class=row><span>${esc(WA[k]||k)}</span><span>${v}</span></div>`).join('')}
+   ${o.watchdog.recent.slice(0,4).map(i=>`<div class="mut small" style="padding:2px 0">${ago(i.at)} ${i.ticket?`<a href=# data-open=${i.ticket}>#${i.ticket}</a> `:''}${esc(i.detail)}</div>`).join('')}
+   <div style="display:flex;gap:6px;margin-top:8px"><input id=wdin placeholder="一句话修正，如：单次执行最长 1 小时" style="flex:1;min-width:0"><button class=b id=wdgo>改</button></div>
+   <div class="mut small" id=wdout title="${esc(o.watchdog.describe)}">${esc(o.watchdog.describe)}</div></div>`:''}
+  <div class="card m"><h3>执行器</h3><div class=big>${X.busy}/${X.slots} <span class="mut small">槽位在用</span></div>
+   <div class=row><span>排队等槽位</span><span>${X.queued}</span></div><div class=row><span>派工次数</span><span>${X.assignments}</span></div>
+   <div class=row><span>全双工</span><span>${X.duplex?'支持：跑着时直接收新消息':'不支持：新消息等下一轮'}</span></div>
+   ${X.midrun?`<div class=row><span>跑着时送进去的消息</span><span>${X.midrun}</span></div>`:''}${X.cancelled?`<div class=row><span>叫停中断的执行</span><span>${X.cancelled}</span></div>`:''}
+   <div class=row><span>每次用时</span><span>中位 ${sec(X.med_run_sec)}</span></div><div class=row><span>等槽位</span><span>中位 ${sec(X.med_wait_sec)}</span></div>${X.errors?`<div class=row><span>出错</span><span style="color:var(--bad)">${X.errors}</span></div>`:''}</div>
+ </div>
+ <p class="mut small">直达工单 = 人在工单自己的话题里补充，不经过总管；门禁过滤 = 程序层（Fast Path）按名单和准入表挡掉；推断候选 = 没人明确请求、要总管对照规则逐条研判（Slow Path）；平均每批 &gt; 1 说明总管在批处理积压的消息。</p>`}
+
+const segs=(k,opts)=>`<span class=seg>${opts.map(([v,l])=>`<button data-seg="${k}:${v}" class="${sub[k]==v?'on':''}">${l}</button>`).join('')}</span>`;
+async function tkView(){const rows=await get('api/tickets?which='+sub.tk);
+ $('#view').innerHTML=`<h2>工单 <span class=q>${rows.length} 个</span> ${segs('tk',[['open','进行中'],['ended','已结束'],['all','全部']])}</h2>
+ ${rows.length?`<table><tr><th>#</th><th>工单</th><th>阶段</th><th>最近汇报</th><th>轮次</th><th>开于</th></tr>${rows.map(r=>`<tr class=click data-open=${r.id}><td>${r.id}</td><td>${esc(r.title)}<div class="mut small">${esc(r.requester)} 请求</div></td><td><span class="st ${stCls(r.stage)}">${esc(r.stage_text)}</span></td><td>${esc(r.question||r.summary)}</td><td>${r.rounds}</td><td class="mut small">${ago(r.created)}</td></tr>`).join('')}</table>`:'<div class="card mut">没有</div>'}`}
+
+async function thView(){const rows=await get('api/threads?which='+sub.th);
+ $('#view').innerHTML=`<h2>话题 <span class=q>${rows.length} 个</span> ${segs('th',[['active','24 小时内有消息'],['subscribed','有工单订阅'],['evaluating','评估中'],['all','全部']])}</h2>
+ ${rows.length?`<table><tr><th>话题</th><th>第一条消息</th><th>消息</th><th>订阅的工单</th><th>最近的决定</th><th>最近</th></tr>${rows.map(r=>`<tr class=click data-thread="${esc(r.key)}"><td><code>${esc(r.key)}</code>${r.evaluating||r.queued?' <span class="st working">评估中</span>':''}</td><td>${esc(r.first)}</td><td>${r.triggers}</td><td>${r.subscribers.map(i=>'#'+i).join(' ')||'—'}</td><td>${r.last_decision?esc((OT[r.last_decision.outcome]||r.last_decision.outcome)):''}</td><td class="mut small">${ago(r.last)}</td></tr>`).join('')}</table>`:'<div class="card mut">没有</div>'}`}
+const WA={nudge:'提醒汇报',nudge_skipped:'该提醒（执行器不支持）',restart:'中断重派',escalate:'找你',remind:'再提醒你',abort_round:'总管这轮重来',error:'看门狗出错'};
+const OT={accept:'开工单',attach:'交给已有工单',answer:'直接回答',stop:'停工单',ignore:'忽略'};
+async function evView(){const rows=await get('api/decisions'+(sub.ev?'?outcome='+sub.ev:''));
+ $('#view').innerHTML=`<h2>评估的决定 <span class=q>最近 24 小时 ${rows.length} 个</span> ${segs('ev',[['','全部'],['accept','开工单'],['attach','交给已有工单'],['answer','直接回答'],['ignore','忽略'],['stop','停工单'],['inferred','推断候选'],['would_accept','本会开工单']])}</h2>
+ ${rows.length?`<table><tr><th>时间</th><th>话题</th><th>决定</th><th>工单</th><th>说明</th></tr>${rows.map(d=>`<tr class=click data-thread="${esc(d.thread)}"><td class="mut small">${ago(d.at)}</td><td><code>${esc(d.thread)}</code></td><td>${esc(OT[d.outcome]||d.outcome)}${d.would_accept?' <span class="st working">本会开工单</span>':''}<div class="mut small">${d.triggers.length} 条消息${d.strength=='inferred'?' · 推断':''}</div></td><td>${d.ticket?'#'+d.ticket:'—'}</td><td>${esc(d.reason)}${(d.rule_assessments||[]).length?`<div class="mut small">${d.rule_assessments.map(a=>`${a.matched?'✓':'✗'} ${esc(a.rule_id)}：${esc(a.reason||'')}`).join('；')}</div>`:''}</td></tr>`).join('')}</table>`:'<div class="card mut">没有</div>'}`}
+
+async function openTicket(id){const d=await get('api/tickets/'+id);if(d.error)return;
+ $('#dt').textContent=`工单 #${d.id}「${d.title}」`;$('#ds').innerHTML=`<span class="st ${stCls(d.stage)}">${esc(d.stage_text)}</span>`;
+ const tl=[[d.created,'开单',`${d.origin}`],...d.assignments.flatMap(a=>[[a.started_at,'派工 #'+a.id,`等槽位 ${sec(a.started_at&&a.queued_at?Math.round((a.started_at-a.queued_at)*10)/10:null)}`],...a.delivered.map(x=>[x.at,'跑着时送进去',x.line]),...(a.ended_at?[[a.ended_at,a.state=='cancelled'?'叫停，执行中断':'派工结束',a.state=='cancelled'?'':a.error?'出错：'+a.error:`用时 ${sec(Math.round((a.ended_at-a.started_at)*10)/10)}`]]:[])]),
+  ...(d.watchdog||[]).map(i=>[i.at,'看门狗：'+(WA[i.action]||i.action),i.detail]),...d.reports.map(r=>[r.at,'汇报 '+r.kind+(r.deliver===false?'（不交付）':''),(r.question||r.result||r.summary)+(r.follow.length?' · 跟随 '+r.follow.join(' '):'')+(r.unrelated.length?' · 退订 '+r.unrelated.join(' '):'')+(r.handback.length?' · 交回 #'+r.handback.join(' #')+'：'+r.handback_reason:'')])].filter(x=>x[0]).sort((a,b)=>a[0]-b[0]);
+ $('#dbody').innerHTML=`<h2>授权</h2><div class=kv><span>信道</span><span>${esc(d.channel)}</span><span>请求人</span><span>${esc(d.mandate.requester)}（${d.mandate.strength=='explicit'?'明确请求':'推断：命中规则 '+esc(d.mandate.rules.join('、'))}${d.mandate.speculative?' · 投机执行（有价值才交付）':''}）</span><span>范围</span><span>${esc(d.mandate.scope)}</span><span>依据</span><span>${esc(d.origin)}</span><span>决定</span><span>${esc(d.decision_reason)}</span><span>订阅话题</span><span>${d.threads.map(t=>`<a href=# data-thread="${esc(t)}"><code>${esc(t)}</code></a>${d.subs[t]=='context'?'<span class="mut small">（只看上下文）</span>':''}`).join(' ')}</span></div>
+ ${(()=>{const r=d.reports.filter(r=>r.detail||r.links.length).pop();return r?`<h2>完整记录</h2><pre class=small style="white-space:pre-wrap;background:#f6f5f1;padding:10px;border-radius:8px">${esc(r.detail)}</pre>${r.links.map(l=>`<div class=small><a href="${esc(l)}" target=_blank>${esc(l)}</a></div>`).join('')}`:''})()}
+ ${d.inputs_waiting.length?`<h2>等着交给执行器的输入</h2>${d.inputs_waiting.map(x=>`<div class=small>${esc(x)}</div>`).join('')}`:''}
+ <h2>来龙去脉</h2><div class=tl>${tl.map(x=>`<div><span class=k>${new Date(x[0]*1000).toLocaleTimeString()}</span><b>${esc(x[1])}</b> ${esc(x[2])}</div>`).join('')}</div>
+ ${!d.ended?`<p style="margin-top:16px"><button class="b danger" data-stop=${d.id}>停止这个工单</button></p>`:''}`;
+ if(!dlg.open)dlg.showModal()}
+async function openThread(key){const d=await get('api/threads/'+encodeURIComponent(key));if(d.error)return;
+ $('#dt').textContent='话题 '+d.key;$('#ds').innerHTML='';
+ $('#dbody').innerHTML=`<h2>订阅它的工单</h2>${d.subscribers.length?d.subscribers.map(r=>`<div><a href=# data-open=${r.id}>#${r.id}「${esc(r.title)}」</a> <span class="st ${stCls(r.stage)}">${esc(r.stage_text)}</span>${r.kind=='context'?' <span class="mut small">只看上下文</span>':''}</div>`).join(''):'<div class="mut small">没有</div>'}
+ <h2>消息（新的在前）</h2>${d.triggers.map(t=>`<div class=small>${esc(t.line)} <span class=mut>→ ${esc(t.disposition)}${t.reason?'（'+esc(t.reason)+'）':''}</span></div>`).join('')}
+ <h2>决定</h2>${d.decisions.length?d.decisions.map(x=>`<div class=small>${new Date(x.at*1000).toLocaleTimeString()} <b>${esc(OT[x.outcome]||x.outcome)}</b>${x.ticket?' #'+x.ticket:''} ${x.strength=='inferred'?' <span class="mut small">推断</span>':''}${x.would_accept?' <span class="st working">本会开工单</span>':''} <span class=mut>${esc(x.reason)}</span></div>`).join(''):'<div class="mut small">没有</div>'}`;
+ if(!dlg.open)dlg.showModal()}
+document.addEventListener('click',async e=>{const t=e.target;
+ const sg=t.closest('[data-seg]');if(sg){const[k,v]=sg.dataset.seg.split(':');sub[k]=v;return load()}
+ const st=t.closest('[data-stop]');if(st){if(!confirm('停止这个工单？之后话题里的消息不会再恢复它。'))return;const r=await post('api/tickets/'+st.dataset.stop+'/stop');if(r.error)alert(r.error);dlg.close();return load()}
+ if(t.id=='wdgo'){const v=$('#wdin').value.trim();if(!v)return;const r=await post('api/watchdog',{text:v});$('#wdin').value='';alert(r.text||r.error);return load(true)}
+ const sd=t.closest('[data-send]');if(sd){const inp=document.querySelector(`[data-ans="${sd.dataset.send}"]`);if(!inp.value.trim())return;const r=await post('api/tickets/'+sd.dataset.send+'/reply',{text:inp.value});if(r.error)alert(r.error);inp.value='';return load(true)}
+ const op=t.closest('[data-open]');if(op){e.preventDefault();return openTicket(op.dataset.open)}
+ const th=t.closest('[data-thread]');if(th){e.preventDefault();return openThread(th.dataset.thread)}
+ const go=t.closest('[data-go]');if(go){const[tb,v]=go.dataset.go.split(':');tab=tb;sub[tb]=v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==tb));return load()}
+ const fl=t.closest('[data-flow]');if(fl){const k=fl.dataset.flow;if(OT[k]){tab='ev';sub.ev=k}else{tab='th';sub.th='active'}document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==tab));return load()}});
+load();
+</script>
+</body>
+</html>

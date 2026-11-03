@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>opcsuperagent · 设计</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e6e3dc;--acc:#2f5bd3;--acc2:#e8eefc;--ok:#1a7f37;--warn:#b25e00;--r:14px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;background:rgba(247,246,242,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:18px;align-items:center;height:52px;overflow-x:auto;white-space:nowrap}
+nav b{font-size:16px;margin-right:8px}nav a{color:var(--mut);text-decoration:none;font-size:13.5px}nav a:hover{color:var(--ink)}
+header{padding:64px 0 28px}
+.chip{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--acc2);color:var(--acc);margin-right:6px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.2;margin:14px 0 14px;letter-spacing:-.5px}
+.lead{font-size:18px;color:#3b3f45;max-width:760px}
+.meta{color:var(--mut);font-size:13.5px;margin-top:16px}.meta a{color:var(--acc)}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h2{font-size:24px;margin:0 0 6px}h2+.sub{color:var(--mut);margin:0 0 22px;font-size:14px}
+h3{font-size:16px;margin:0 0 6px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.card .k{font-size:28px;font-weight:700;color:var(--acc);line-height:1.2}.card p{margin:4px 0 0;color:#444;font-size:14px}
+.four .card h3::before{content:attr(data-n);display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;text-align:center;line-height:22px;margin-right:8px}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;overflow-x:auto}
+.diagram svg{display:block;min-width:820px;width:100%;height:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#faf9f6;font-weight:600;color:#444;white-space:nowrap}
+tr:last-child td{border-bottom:0}td code,p code,li code{background:#f0eee8;padding:1px 6px;border-radius:4px;font-size:12.5px}
+.concepts .card b{font-size:15px}.concepts .card span{color:var(--mut);font-size:12.5px;margin-left:6px}
+.scen{counter-reset:s}.scen .card{position:relative;padding-left:52px}.scen .card::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:24px;height:24px;border-radius:7px;background:#f0eee8;text-align:center;line-height:24px;font-size:13px;font-weight:600}
+.demo{background:#14161a;color:#d8dee6;border-radius:var(--r);padding:16px 18px;font:12.5px/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;min-height:120px;max-height:520px;overflow:auto}
+.demo .h{color:#8fb3ff}.demo .a{color:#9be29b}.demo .p{color:#ffcf8a}.demo .m{color:#7d8794}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:9px;padding:7px 16px;cursor:pointer}button:disabled{opacity:.6}
+.road{display:grid;gap:10px}.road .card{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 16px}
+.road .n{font-weight:700;color:var(--mut)}.road .st{font-size:12px;padding:2px 10px;border-radius:99px;background:#f0eee8;color:var(--mut)}.road .st.now{background:var(--acc2);color:var(--acc)}
+.tree{columns:2;column-gap:28px;font:13px/1.9 ui-monospace,Menlo,Consolas,monospace}.tree a{color:var(--acc);text-decoration:none}.tree .d{color:var(--mut)}
+.quote{border-left:3px solid var(--acc);padding:4px 0 4px 16px;color:#3b3f45;margin:0 0 18px;font-size:16px}
+footer{padding:36px 0 60px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:640px){.tree{columns:1}.road .card{grid-template-columns:44px 1fr}.road .st{grid-column:2}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>opcsuperagent</b><a href="#why">为什么</a><a href="#arch">双层架构</a><a href="#concepts">领域概念</a><a href="#flow">场景</a><a href="#demo">在线演示</a><a href="#panel">面板</a><a href="#ch3">第 3 章</a><a href="#ch4">第 4 章</a><a href="#ch5">第 5 章</a><a href="#ch6">第 6 章</a><a href="#exec">执行与汇报</a><a href="#compare">与原型对照</a><a href="#road">路线图</a><a href="#code">代码</a></div></nav>
+
+<div class="wrap">
+<header>
+  <span class="chip">第 1 步 双层架构 ✓</span><span class="chip">第 2 步 看板与指标 ✓</span><span class="chip">第 3 章 过滤·订阅·上下文·投机 ✓</span><span class="chip">第 4 章 全双工·多信道 ✓</span><span class="chip">第 5 章 存算分离 ✓</span><span class="chip">第 6 章 Watchdog ✓</span><span class="chip">开源 · MIT</span>
+  <h1>你只跟一个总管说话，<br>它把每件事交给独立的执行器并行去做。</h1>
+  <p class="lead">opcsuperagent 是 DeepSeek《Super-agent 设计探索》架构思路的独立开源实现：一个持续在线、能同时推进多件事、平时保持安静的 Agent。核心只用 Python 标准库，执行器可以是 Claude Code、Codex、Gemini 等任意 AI 命令行。</p>
+  <div class="meta">作者：JIUCHENG · cc（Claude，Anthropic）　|　参考：<a href="https://zhuanlan.zhihu.com/p/2099987320443237060" target="_blank" rel="noopener">文章</a> · <a href="https://github.com/deepseek-ai/dsh-superagent-prototype" target="_blank" rel="noopener">DeepSeek 研究原型</a> · <a href="repo/docs/02-two-layer.md">第一步设计文档</a></div>
+</header>
+
+<section id="why">
+  <h2>为什么</h2><p class="sub">文章第 1 节</p>
+  <p class="quote">单任务的上限取决于模型，多任务的上限取决于人的注意力。</p>
+  <div class="grid">
+    <div class="card"><div class="k">3～5 个</div><p>一个人能同时跟进的活跃会话。“一个会话 = 一件事”让人自己记着哪件事在哪个窗口。</p></div>
+    <div class="card"><div class="k">Session ≠ 用户概念</div><p>会话应该是系统的实现细节。用户面对的始终是一个 Agent，底层开多少会话是系统的事。</p></div>
+    <div class="card"><div class="k">少占注意力</div><p>只在被要求或规则允许时行动；只在人必须行动或能用上结果时开口。一次只问一个问题。</p></div>
+  </div>
+  <h3 style="margin-top:26px">四个基础特征</h3>
+  <div class="grid four" style="margin-top:10px">
+    <div class="card"><h3 data-n="1">连续</h3><p>在聊天里说的、在评论里改的，都是同一件事。不用想“信息在哪个会话里”。</p></div>
+    <div class="card"><h3 data-n="2">高效</h3><p>不用等上一件做完就能交代下一件；多件事并行、高质量完成。</p></div>
+    <div class="card"><h3 data-n="3">主动</h3><p>持续观察环境，值得做的主动推进，不需要时保持安静。（第 3 章）</p></div>
+    <div class="card"><h3 data-n="4">持久</h3><p>一直在线、接入真实环境，异常时自动恢复。（第 5、6 章）</p></div>
+  </div>
+</section>
+
+<section id="arch">
+  <h2>双层架构</h2><p class="sub">文章第 2 节 · 总管负责连续性，执行器负责吞吐</p>
+  <div class="diagram">
+  <svg viewBox="0 0 980 470" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6b7280"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2f5bd3"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1a7f37"/></marker></defs>
+    <g font-size="13">
+      <rect x="20" y="30" width="150" height="56" rx="12" fill="#fff" stroke="#d6d2c8"/><text x="95" y="54" text-anchor="middle" font-weight="600">人</text><text x="95" y="74" text-anchor="middle" fill="#6b7280" font-size="12">飞书 · 网页 · GitHub</text>
+      <rect x="230" y="30" width="170" height="56" rx="12" fill="#fff" stroke="#d6d2c8"/><text x="315" y="54" text-anchor="middle" font-weight="600">来源 Source</text><text x="315" y="74" text-anchor="middle" fill="#6b7280" font-size="12">消息 → Trigger，归入话题</text>
+      <rect x="460" y="30" width="190" height="56" rx="12" fill="#fff" stroke="#d6d2c8"/><text x="555" y="54" text-anchor="middle" font-weight="600">话题 Thread</text><text x="555" y="74" text-anchor="middle" fill="#6b7280" font-size="12">一条消息和它的回复链</text>
+      <path d="M170 58H226" stroke="#6b7280" stroke-width="1.6" marker-end="url(#ar)"/><path d="M400 58H456" stroke="#6b7280" stroke-width="1.6" marker-end="url(#ar)"/>
+      <rect x="440" y="140" width="230" height="44" rx="10" fill="#faf9f6" stroke="#d6d2c8"/><text x="555" y="167" text-anchor="middle">有工单订阅这个话题？</text>
+      <path d="M555 86V136" stroke="#6b7280" stroke-width="1.6" marker-end="url(#ar)"/>
+      <path d="M670 162H760V252" stroke="#1a7f37" stroke-width="2" fill="none" marker-end="url(#ag)"/><text x="772" y="196" fill="#1a7f37" font-size="12.5">是：直接扇出</text><text x="772" y="214" fill="#1a7f37" font-size="12.5">（不经过总管）</text>
+      <path d="M440 162H300V218" stroke="#6b7280" stroke-width="1.6" fill="none" marker-end="url(#ar)"/><text x="316" y="150" fill="#6b7280" font-size="12.5">否：门禁 → Eval</text>
+      <rect x="150" y="222" width="300" height="104" rx="14" fill="#e8eefc" stroke="#2f5bd3"/>
+      <text x="300" y="250" text-anchor="middle" font-weight="700" fill="#2f5bd3" font-size="15">总管 · Router（主 Session）</text>
+      <text x="300" y="274" text-anchor="middle" font-size="12.5">轻量模型 · 只读 · 不干活 · 看工单看板</text>
+      <text x="300" y="294" text-anchor="middle" font-size="12.5">一轮处理多个话题（批处理）</text>
+      <text x="300" y="314" text-anchor="middle" font-size="12" fill="#2f5bd3">accept · attach · answer · stop · ignore</text>
+      <path d="M450 274H636" stroke="#2f5bd3" stroke-width="2" marker-end="url(#ab)"/><text x="470" y="264" fill="#2f5bd3" font-size="12.5">accept / attach</text>
+      <g><rect x="640" y="252" width="98" height="74" rx="12" fill="#fff" stroke="#1a7f37"/><text x="689" y="282" text-anchor="middle" font-weight="600">工单 #1</text><text x="689" y="302" text-anchor="middle" fill="#6b7280" font-size="11.5">执行器会话</text>
+      <rect x="748" y="252" width="98" height="74" rx="12" fill="#fff" stroke="#1a7f37"/><text x="797" y="282" text-anchor="middle" font-weight="600">工单 #2</text><text x="797" y="302" text-anchor="middle" fill="#6b7280" font-size="11.5">执行器会话</text>
+      <rect x="856" y="252" width="98" height="74" rx="12" fill="#fff" stroke="#1a7f37"/><text x="905" y="282" text-anchor="middle" font-weight="600">工单 #3</text><text x="905" y="302" text-anchor="middle" fill="#6b7280" font-size="11.5">执行器会话</text></g>
+      <text x="797" y="346" text-anchor="middle" fill="#6b7280" font-size="12">隔离 · 强模型 · 完整工具 · 并行（槽位上限）</text>
+      <path d="M797 356V392" stroke="#6b7280" stroke-width="1.6" marker-end="url(#ar)"/><text x="808" y="378" fill="#6b7280" font-size="12">Report</text>
+      <rect x="230" y="396" width="720" height="56" rx="12" fill="#fff" stroke="#d6d2c8"/>
+      <text x="590" y="420" text-anchor="middle" font-weight="600">统一出口：经信道 Channel 回到原话题</text>
+      <text x="590" y="440" text-anchor="middle" fill="#6b7280" font-size="12.5">确认 acknowledgement · 回答 answer · 结果 result · 请你决定 attention —— 执行器从不直接对人说话</text>
+      <path d="M300 326V392" stroke="#2f5bd3" stroke-width="1.6" marker-end="url(#ab)"/><text x="310" y="366" fill="#2f5bd3" font-size="12">answer / stop</text>
+      <path d="M230 424H95V90" stroke="#6b7280" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+    </g>
+  </svg>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>总管负责连续性</h3><p>常驻同一个会话，记得聊过什么；看工单看板就知道每件事到哪了。只读、不干活，所以不会被大活卡住。</p></div>
+    <div class="card"><h3>执行器负责吞吐</h3><p>每个工单一个隔离会话，用最强的模型并行去做；只输出结构化汇报，由系统决定说什么、在哪说。</p></div>
+    <div class="card"><h3>订阅让后续直通</h3><p>工单订阅它出生的话题。你在话题里补充，消息直接到工单，不用再经过总管。</p></div>
+  </div>
+</section>
+
+<section id="concepts">
+  <h2>领域概念</h2><p class="sub">参考 DeepSeek 研究原型的领域模型（docs/001-domain.md）；第一步只保留双层架构必需的部分</p>
+  <div class="grid concepts">
+    <div class="card"><b>来源</b><span>Source</span><p>一条事件流。把消息翻译成 Trigger、决定它属于哪个话题；丢掉机器人自己的消息。</p></div>
+    <div class="card"><b>触发</b><span>Trigger</span><p>一条不可变的事件，带发送人、是否直接对着 Agent 说。审计和幂等的单位。</p></div>
+    <div class="card"><b>话题</b><span>Thread</span><p>按时间排列的 Trigger。同一时刻最多一个 Eval，期间来的合进下一批。持有订阅。</p></div>
+    <div class="card"><b>评估</b><span>Eval</span><p>门禁（确定性：谁、是否对着 Agent 说）+ 研判（总管）。输出一个决定。</p></div>
+    <div class="card"><b>决定</b><span>Decision</span><p>accept 开工单 · attach 交给已有工单 · answer 回答 · stop 停 · ignore 忽略。</p></div>
+    <div class="card"><b>授权</b><span>Mandate</span><p>谁请求的、明确还是推断、允许的范围。不可变；范围更大就是新工单。</p></div>
+    <div class="card"><b>工单</b><span>Ticket</span><p>一件被授权的工作，只有 Eval 能创建。人在它的话题里说话会恢复它，人叫停的除外。</p></div>
+    <div class="card"><b>订阅</b><span>Subscription</span><p>工单 ↔ 话题，多对多。人的消息直接扇出给工单；机器人和 CI 的只作上下文。</p></div>
+    <div class="card"><b>派工</b><span>Assignment</span><p>工单交给某个执行器的一次绑定：pending → running → ended。</p></div>
+    <div class="card"><b>汇报</b><span>Report</span><p>progress · waiting · ready · blocked · failed · dropped，可带一个要人回答的问题。</p></div>
+    <div class="card"><b>信道</b><span>Channel</span><p>话题的写入端。系统只经它说话，并声明用途：确认、回答、结果、请你决定。</p></div>
+    <div class="card"><b>人</b><span>不是概念</span><p>允许名单用来源自己的身份；一个人在多个来源上的账号不互相映射。</p></div>
+  </div>
+</section>
+
+<section id="flow">
+  <h2>场景</h2><p class="sub">全部在 <code>python -m opcsuperagent.demo</code> 和验收测试里跑过</p>
+  <div class="grid scen">
+    <div class="card"><h3>两件事分开说</h3><p>两个话题、两个工单，并行去做，结果各回各的话题。</p></div>
+    <div class="card"><h3>在工单的话题里补充</h3><p>订阅扇出，不经过总管；工单正在跑就留到它的下一轮。</p></div>
+    <div class="card"><h3>补充来得太快</h3><p>总管还没开工单就来了补充 → 下一批看到话题上已有工单，attach，不重复开。</p></div>
+    <div class="card"><h3>问进度</h3><p>总管看工单看板直接回答，不开工单、不打扰执行器。</p></div>
+    <div class="card"><h3>总管正忙时连来几条</h3><p>积压下来，下一轮一次处理多个话题（批处理）。</p></div>
+    <div class="card"><h3>需要人本人做的事</h3><p>登录、验证码：执行器停下、带一个问题汇报；系统在原话题请你处理，你回复后继续。</p></div>
+    <div class="card"><h3>门禁</h3><p>不在允许名单里的人、没直接对着 Agent 说的消息，不进评估。</p></div>
+    <div class="card"><h3>人叫停</h3><p>工单结束；之后话题里的消息不再恢复它。</p></div>
+  </div>
+</section>
+
+<section id="demo">
+  <h2>在线演示</h2><p class="sub">在服务器上用 Mock 执行器（不调用模型）把八个场景跑一遍，几秒钟</p>
+  <p><button id="run">跑一遍演示</button> <span id="st" style="color:var(--mut);font-size:13px;margin-left:8px"></span></p>
+  <div class="demo" id="out"><span class="m">点上面的按钮。蓝色是场景标题，绿色是 Agent 的回复，黄色是你说的话。</span></div>
+</section>
+
+<section id="panel">
+  <h2>第 2 步：看板与指标</h2><p class="sub">面板按三个问题组织：有需要我的事吗？系统健康吗、在做对的事吗？一件事的来龙去脉？</p>
+  <div class="grid">
+    <div class="card"><h3>需要你的事排最前</h3><p>等你回答、卡住、失败的工单，最早的在前；直接在这里回答（等于在话题里回复）或停止。没有就一行“没有需要你的事”。</p></div>
+    <div class="card"><h3>数字等于列表长度</h3><p>每条消息按最后的去向只算一次：直达工单、门禁过滤、等待评估、五种评估决定。各项之和就是消息总数，测试里逐条核对。</p></div>
+    <div class="card"><h3>默认安静</h3><p>系统问题只放需要人处理的：总管连续出错、执行器频繁出错、工单等槽位超过 2 分钟。短暂排队不报。</p></div>
+  </div>
+  <p style="margin-top:16px"><a href="panel/" target="_blank"><button>打开在线面板</button></a> <span style="color:var(--mut);font-size:13px;margin-left:8px">由模拟流量驱动（Mock 执行器，不调用模型）：请求、补充、问进度、致谢、路人、要登录、卡住、叫停都会随机出现。可以在上面回答或停止工单。</span></p>
+  <p style="font-size:13.5px;color:var(--mut)">设计文档：<a href="repo/docs/03-board-metrics.md" style="color:var(--acc)">docs/03-board-metrics.md</a></p>
+</section>
+
+<section id="ch3">
+  <h2>第 3 章：过滤、订阅、上下文、投机执行</h2><p class="sub">在双层地基上：少看、看准、看全、先做</p>
+  <div class="grid">
+    <div class="card"><h3>§3.1 两级过滤</h3><p><b>门禁</b>（程序层，不调模型）：允许名单、机器人名单、准入表、“收到/+1”直接丢掉，给出明确 / 推断 / 不放行。<b>推断候选</b>交总管对照每条规则逐条研判，程序再校验：规则研判不全、方向没定、没有原话证据，一律不开工。接单模式 off / observe（只记录“本会开工单”）/ auto。</p></div>
+    <div class="card"><h3>§3.2 订阅</h3><p>工单对话题有两种订阅：<b>自己的话题</b>（人在这里说话直达工单）和<b>只看上下文</b>（执行器 follow 的相关话题）。执行器可以退订无关话题，也可以把不归它管的消息<b>交回总管</b>重新评估（每条只交回一次，防止来回踢）。</p></div>
+    <div class="card"><h3>§3.3 Inline & Spill</h3><p>新消息、话题开头和最近几条直接放进提示词；超过 200 字的截断并给全文路径。每个对象写成文件，文件里写着下一跳的路径（消息 → 话题 → 工单 → 工单的其他话题），命令行执行器顺着读就是<b>链式召回</b>。</p></div>
+    <div class="card"><h3>§3.4 投机执行</h3><p>规则可以标“投机”：比如 CI 报构建失败时后台先复现、试修。不发确认，安静地做；修好了才把结果发到原话题，复现不了、要问人、失败了都<b>安静丢弃</b>，不打扰任何人。</p></div>
+  </div>
+  <p style="font-size:13.5px;color:var(--mut);margin-top:12px">在线面板的模拟流量已经带上群聊、CI 机器人和两条规则（auto 模式）；“两级过滤”卡片看门禁挡了什么、推断开了几个工单、投机交付 / 丢弃了几个；“评估”页可以筛推断候选，看每条规则的研判。设计文档：<a href="repo/docs/04-chapter3.md" style="color:var(--acc)">docs/04-chapter3.md</a></p>
+</section>
+
+<section id="ch4">
+  <h2>第 4 章：全双工与多信道</h2><p class="sub">执行器跑着也听得见、叫停真的停；同一件事在不同信道上说法不同</p>
+  <div class="grid">
+    <div class="card"><h3>§4.1 跑着时补充</h3><p>执行器接口是 <code>start / deliver / cancel / wait</code>。工单正在跑，你在话题里补一句，直接送进正在跑的执行，不重来、不等下一轮。只会一问一答的执行器（比如 <code>claude -p</code>）照样能用，补充留到下一轮、续上原会话。</p></div>
+    <div class="card"><h3>§4.1 叫停是真的停</h3><p>面板点停止、或在话题里说“#3 算了”：撤回授权，正在跑的执行立刻中断（杀进程 / 停循环），作废的结果不会再冒出来。引擎收消息从不等执行器。</p></div>
+    <div class="card"><h3>§4.2 一句话 + 完整记录</h3><p>执行器的汇报同时给两层：<b>result</b> 一句话的结果，<b>detail</b> 做了什么、怎么验证的，<b>links</b> 链接。IM 是送达通知，只发一句话加链接；完整记录留给 GitHub / 邮件。</p></div>
+    <div class="card"><h3>§4.2 各回各的信道</h3><p>可以同时接飞书、GitHub、邮件……每个信道声明自己的风格（IM ≤120 字 / 结构化）。话题从哪来，回复就回哪去、按那里的风格排；请你回答时还会说清在那个信道上怎么回。</p></div>
+  </div>
+  <p style="font-size:13.5px;color:var(--mut);margin-top:12px">在线面板的模拟流量加了 GitHub 来源：概览多了“信道”卡片，“执行器”卡片显示跑着时送进去的消息数和叫停中断数；工单详情里能看到“跑着时送进去”和完整记录。设计文档：<a href="repo/docs/05-chapter4.md" style="color:var(--acc)">docs/05-chapter4.md</a></p>
+</section>
+
+<section id="ch5">
+  <h2>第 5 章：存算分离</h2><p class="sub">状态在云端数据库，模型在你自己的电脑上（BYOM）</p>
+  <div class="grid">
+    <div class="card"><h3>存：重启接着来</h3><p>话题、工单、订阅、汇报、策略、消息去向全写进 SQLite（每 0.2 秒一个事务）。重启后原样装回：排队和正在评估的消息不丢；跑到一半的活带一句“先看做到哪了，别从头来”重新派。</p></div>
+    <div class="card"><h3>算：执行端在你的电脑上</h3><p>引擎把每次执行变成一个 Job 排队。你电脑上的执行端主动来认领，用本机的 Claude Code 去做，跑的过程中每 2 秒问一次有没有补充、要不要停。只出不进：不需要公网 IP、不开端口。</p></div>
+    <div class="card"><h3>本机说了算，凭据留在本机</h3><p>用哪个执行器、在哪个目录干活、并发多少，都是本机参数；云端没法让它跑别的程序。模型账号、代码、cookie 不上传，云端只看得到提示词和结果。总管的活默认也在执行端上跑，云端不调模型。</p></div>
+    <div class="card"><h3>掉线收回，不丢不重</h3><p>执行端 30 秒没动静，它手上的活收回重新排队，换一台接着做，迟到的结果作废。没有执行端在线时活就排着，超过 1 分钟面板提示。两个口令分开：你的口令能指挥系统，执行端的口令只能领活交活。</p></div>
+  </div>
+  <p style="font-size:13.5px;color:var(--mut);margin-top:12px">在线面板现在由两台模拟“电脑”上的执行端在干活，其中“办公室电脑”偶尔会合上盖子几分钟：看“执行端”卡片里它掉线、活被收回交给另一台。真的用起来：<code>python -m opcsuperagent setup</code> + <code>python -m opcsuperagent start</code>。设计文档：<a href="repo/docs/06-chapter5.md" style="color:var(--acc)">docs/06-chapter5.md</a></p>
+</section>
+
+<section id="ch6">
+  <h2>第 6 章：Watchdog</h2><p class="sub">系统自己发现不了“卡住了”，所以在外面再加一个回路</p>
+  <div class="grid">
+    <div class="card"><h3>只读 + 窄动作</h3><p>看门狗用自己的时钟巡检，只读引擎对外的状态；纠正时只能用五个窄动作：提醒、重派、找人、再提醒、让总管这轮重来。它改不了引擎内部任何东西。</p></div>
+    <div class="card"><h3>逐级出手</h3><p>一件活跑满 20 分钟：提醒它汇报做到哪了；40 分钟：中断、带“换个更直接的做法”重派，最多 2 次；还不行就停下来，在原话题问你。原地打转、连续失败也找你；总管一轮挂住就中断重来，消息一条不丢。</p></div>
+    <div class="card"><h3>默认安静</h3><p>同一件事每个动作只做一次，找过你就不再出声，等你回话就接着做。问了你 4 小时没回，只再提醒一次。所有出手都记在看门狗记录里，工单详情的时间线能看到。</p></div>
+    <div class="card"><h3>一句话修正</h3><p>在聊天里说“看门狗：单次执行最长 1 小时”“看门狗：#3 别再重试了”，程序直接改，不进总管。每个设置都有范围，超出就限幅；接了模型也只是给建议，改不改、改多少由程序校验。</p></div>
+  </div>
+  <p style="font-size:13.5px;color:var(--mut);margin-top:12px">在线面板的模拟流量里偶尔有一件“很慢”的活，演示用的时长调短了：几分钟内能在“看门狗”卡片里看到它提醒、重派、找人；卡片下面可以直接输入一句话修正。设计文档：<a href="repo/docs/07-chapter6.md" style="color:var(--acc)">docs/07-chapter6.md</a></p>
+</section>
+
+<section id="exec">
+  <h2>执行与汇报</h2><p class="sub">执行器只输出结构化汇报；说什么、在哪说由系统决定</p>
+  <table>
+    <tr><th>汇报</th><th>系统做什么</th><th>工单</th></tr>
+    <tr><td><code>ready</code></td><td>在原话题发结果</td><td>结束；还有没处理的输入时先接着做</td></tr>
+    <tr><td>带 <code>question</code></td><td>在原话题请你决定，一次一个问题</td><td>等人；你在话题里回复即继续</td></tr>
+    <tr><td><code>blocked</code> · <code>failed</code></td><td>在原话题说清缺什么、试过什么</td><td>等人</td></tr>
+    <tr><td><code>waiting</code> · <code>progress</code></td><td>不说话</td><td>空闲 · 进行中</td></tr>
+    <tr><td><code>dropped</code></td><td>不说话</td><td>结束（发现不需要做）</td></tr>
+  </table>
+  <h3 style="margin-top:22px">工单阶段（从上往下，第一条命中的为准）</h3>
+  <table>
+    <tr><th>阶段</th><th>条件</th></tr>
+    <tr><td>ended</td><td>已结束</td></tr>
+    <tr><td>person/answer</td><td>最近的汇报带了要人回答的问题</td></tr>
+    <tr><td>person/blocked · failed</td><td>最近是 blocked / failed，之后没有人的新消息</td></tr>
+    <tr><td>working</td><td>执行器正在跑</td></tr>
+    <tr><td>working/queued</td><td>有输入在等，或还没派工</td></tr>
+    <tr><td>idle</td><td>做完一轮，等话题里的后续消息</td></tr>
+  </table>
+</section>
+
+<section id="compare">
+  <h2>与 DeepSeek 研究原型对照</h2><p class="sub">同一套领域模型，不同的落地方式</p>
+  <table>
+    <tr><th></th><th>dsh-superagent-prototype</th><th>opcsuperagent</th></tr>
+    <tr><td>运行环境</td><td>DeepSeek Harness 插件 · TypeScript</td><td>独立运行 · Python 标准库 · 零依赖</td></tr>
+    <tr><td>执行器</td><td>DSH Executor Session</td><td>任意 AI 命令行：Claude Code、Codex、Gemini CLI（额度用完可自动切换），或 API</td></tr>
+    <tr><td>总管决定</td><td>工具调用</td><td>结构化 JSON（命令行执行器没有自定义工具也能用）</td></tr>
+    <tr><td>来源</td><td>GitHub（主）、飞书</td><td>飞书、网页、终端（先），GitHub（后）</td></tr>
+    <tr><td>场景</td><td>一个 GitHub 仓库的编码 Agent</td><td>个人与小团队的通用助手：内容研究、店铺运营、开发</td></tr>
+    <tr><td>暂不做</td><td>—</td><td>Correlation、PR 跟踪、策略持久化与审计表（第 3 章已做：Policy 版本、主动规则、推断强度、observe）</td></tr>
+  </table>
+</section>
+
+<section id="road">
+  <h2>路线图</h2><p class="sub">在双层架构上按文章章节逐步叠加，每一步可单独开关、单独验收</p>
+  <div class="road">
+    <div class="card"><span class="n">1</span><div><b>双层架构</b><br><span style="color:var(--mut);font-size:13.5px">总管 + 执行器 + 话题订阅 + 统一出口 · 文章 §1–2</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">2</span><div><b>看板与指标</b><br><span style="color:var(--mut);font-size:13.5px">三个问题、消息去向、总管批处理、执行器负载、来龙去脉</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">3</span><div><b>两级过滤与主动规则</b><br><span style="color:var(--mut);font-size:13.5px">程序层 Fast Path + 语义层 Slow Path；推断强度、只记录模式 · §3.1</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">4</span><div><b>订阅与路由完整版</b><br><span style="color:var(--mut);font-size:13.5px">多对多订阅、交回总管、跟随相关话题 · §3.2</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">5</span><div><b>上下文组织</b><br><span style="color:var(--mut);font-size:13.5px">Inline & Spill、对象 ID 引用图、链式召回 · §3.3</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">6</span><div><b>投机执行</b><br><span style="color:var(--mut);font-size:13.5px">后台先做，有价值才交付，否则安静 · §3.4</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">7</span><div><b>全双工与多信道</b><br><span style="color:var(--mut);font-size:13.5px">start / deliver / cancel；一句话 + 完整记录，按信道排版 · §4</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">8</span><div><b>存算分离</b><br><span style="color:var(--mut);font-size:13.5px">云端 Loop + 数据库状态；端侧轻量执行（BYOM）· §5</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">9</span><div><b>Watchdog</b><br><span style="color:var(--mut);font-size:13.5px">外部控制回路：监控进展、自动恢复、自然语言修正 · §6</span></div><span class="st now">完成</span></div>
+    <div class="card"><span class="n">10</span><div><b>安全与隐私</b><br><span style="color:var(--mut);font-size:13.5px">端侧只认本地策略、凭据不进上下文、人工接管 · §8.4</span></div><span class="st">规划</span></div>
+  </div>
+</section>
+
+<section id="code">
+  <h2>代码与文档</h2><p class="sub">点文件名直接看内容（服务器上的这份就是将来开源到 GitHub 的内容）</p>
+  <div class="card"><div class="tree" id="tree">加载中…</div></div>
+</section>
+
+<footer><div>opcsuperagent · MIT License · 作者 JIUCHENG、cc（Claude，Anthropic）</div><div style="margin-top:6px">领域模型参考 DeepSeek 研究原型 dsh-superagent-prototype（MIT）；本项目为独立实现，与 DeepSeek 无隶属关系。</div></footer>
+</div>
+
+<script>
+const base=location.pathname.replace(/[^/]*$/,'');
+fetch(base+'api/tree').then(r=>r.json()).then(d=>{
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const shown=new Set(),out=[];
+  for(const f of d.files){const parts=f.split('/');
+    for(let i=1;i<parts.length;i++){const dir=parts.slice(0,i).join('/');if(!shown.has(dir)){shown.add(dir);out.push(`<div style="padding-left:${(i-1)*16}px" class=d>${esc(parts[i-1])}/</div>`)}}
+    out.push(`<div style="padding-left:${(parts.length-1)*16}px"><a href="${base}repo/${encodeURI(f)}" target=_blank>${esc(parts[parts.length-1])}</a></div>`)}
+  document.getElementById('tree').innerHTML=out.join('')
+}).catch(()=>{document.getElementById('tree').textContent='（读取失败）'});
+document.getElementById('run').onclick=async e=>{
+  const b=e.target,o=document.getElementById('out'),st=document.getElementById('st');b.disabled=true;st.textContent='运行中……';o.textContent='';
+  try{const r=await fetch(base+'api/demo',{method:'POST'});const d=await r.json();
+    o.innerHTML=d.lines.map(l=>{const x=l.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+      return l.startsWith('==')?`<span class=h>${x}</span>`:/agent·/.test(l)?`<span class=a>${x}</span>`:/\] JIUCHENG：|\] 路人：/.test(l)?`<span class=p>${x}</span>`:x}).join('\n');
+    st.textContent=`完成，用时 ${d.seconds} 秒`}catch(err){st.textContent='失败：'+err.message}
+  b.disabled=false};
+</script>
+</body>
+</html>
