@@ -155,6 +155,11 @@ def cmd_test(a):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):              # Windows 控制台不是 UTF-8 时，中文提示不能让程序崩掉
+        try:
+            stream.reconfigure(errors="backslashreplace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(prog="opcsuperagent", description="opcsuperagent：你只跟一个总管说话，它把每件事交给独立的执行器并行去做。")
     ap.add_argument("--config", default="opc-config", help="配置目录（默认 ./opc-config）")
     ap.add_argument("--version", action="version", version=__version__)

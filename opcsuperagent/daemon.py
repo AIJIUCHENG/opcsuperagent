@@ -21,6 +21,17 @@ CONTROL_FIELDS = {"cwd", "dir", "workdir", "executor", "agent", "model", "access
                   "permission_mode", "tools", "allowed_tools", "add_dir", "add_dirs", "env", "command", "args"}
 
 
+def log(*parts):
+    """打日志不能把执行端弄崩：Windows 控制台不是 UTF-8 时，认不出的字换成转义。"""
+    line = " ".join(str(p) for p in parts)
+    try:
+        print(line, flush=True)
+    except UnicodeEncodeError:
+        import sys
+        enc = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(line.encode(enc, "backslashreplace").decode(enc, "replace"), flush=True)
+
+
 def refuse_reason(job, roles):
     """本机说了算：用哪个执行器、在哪个目录、什么权限、什么模型，只由这台电脑的配置决定。
     活里带了这类字段（或者要的角色本机没开），整件拒收，不挑着执行。不认识的其他字段不拒收，但也不用（新旧版本能互通）。"""
@@ -64,7 +75,7 @@ class Agent:
         why = refuse_reason(job, self.roles)
         if why:                                     # 拒收：交回一个错误结果，云端照常记录、看门狗照常处理
             self.stats["refused"] = self.stats.get("refused", 0) + 1
-            print(time.strftime("%Y-%m-%d %H:%M:%S"), "daemon: 拒收", job.get("job"), why, flush=True)
+            log(time.strftime("%Y-%m-%d %H:%M:%S"), "daemon: 拒收", job.get("job"), why)
             self.call("/done", {"job": job.get("job"), "result": {"text": "", "session": None, "error": "执行端拒收：" + why, "limited": False}})
             return True
         self.stats["jobs"] += 1
@@ -97,7 +108,7 @@ class Agent:
                 self.work_JIUCHENG()
             except Exception as ex:                 # 云端暂时连不上：等一会儿再试
                 self.stats["errors"] += 1
-                print(time.strftime("%Y-%m-%d %H:%M:%S"), "daemon:", type(ex).__name__, str(ex)[:200], flush=True)
+                log(time.strftime("%Y-%m-%d %H:%M:%S"), "daemon:", type(ex).__name__, str(ex)[:200])
                 self.stopped.wait(5)
 
     def start(self):
@@ -126,7 +137,7 @@ def main():
         from .executors.mock import MockExecutor
         ex = MockExecutor(work_seconds=(2, 6))
     ag = Agent(a.server, token, ex, a.device, a.slots, roles=[r.strip() for r in a.roles.split(",") if r.strip()]).start()
-    print(f"执行端 {ag.device} 已连上 {a.server}，执行器 {a.executor}，工作目录 {os.path.abspath(a.cwd)}，并发 {a.slots}。Ctrl+C 退出。", flush=True)
+    log(f"执行端 {ag.device} 已连上 {a.server}，执行器 {a.executor}，工作目录 {os.path.abspath(a.cwd)}，并发 {a.slots}。Ctrl+C 退出。")
     try:
         while True:
             time.sleep(3600)

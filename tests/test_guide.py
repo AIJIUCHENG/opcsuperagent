@@ -158,7 +158,8 @@ class GuideTests(unittest.TestCase):
         cur = self.g.view("in")["current"]
         self.assertEqual((cur["app_secret"], cur["verification_token"]), (True, True))         # 只显示填没填
         sec = os.path.join(self.dir, "secrets.json")
-        self.assertEqual(stat.S_IMODE(os.stat(sec).st_mode), 0o600)
+        if os.name != "nt":                                                                    # Windows 没有 Unix 权限位（服务器是 Linux）
+            self.assertEqual(stat.S_IMODE(os.stat(sec).st_mode), 0o600)
         with open(os.path.join(self.dir, "settings.json"), encoding="utf-8") as f:
             self.assertNotIn("sec-right", f.read())
         self.assertTrue(self.g.apply("in", {"app_secret": ""})["ok"] is False)                 # 留空 = 不改
