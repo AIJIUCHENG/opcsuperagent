@@ -81,7 +81,7 @@ def ticket_doc(k):
 
 
 def policy_doc(p):
-    return {"version": p.version, "accept_mode": p.accept_mode, "default_allowed": sorted(p.default_allowed),
+    return {"version": p.version, "accept_mode": p.accept_mode, "default_allowed": sorted(p.default_allowed), "max_hops": p.max_hops,
             "rules": [asdict(r) for r in p.rules],
             "sources": {n: {"allowed": sorted(s.allowed), "bots": sorted(s.bots), "receive_all": sorted(s.receive_all),
                             "admission": s.admission, "ignore_patterns": s.ignore_patterns} for n, s in p.sources.items()}}
@@ -90,7 +90,7 @@ def policy_doc(p):
 def policy_from(d):
     return Policy(d["version"], d["accept_mode"], [Rule(**r) for r in d["rules"]],
                   {n: SourcePolicy(set(s["allowed"]), set(s["bots"]), set(s["receive_all"]), s["admission"], s["ignore_patterns"])
-                   for n, s in d["sources"].items()}, set(d["default_allowed"]))
+                   for n, s in d["sources"].items()}, set(d["default_allowed"]), int(d.get("max_hops", 8)))
 
 
 def _tuples(d, *keys):
@@ -132,6 +132,7 @@ def restore(e, store):
     domain.bump("trigger", max(triggers, default=0))
     e.strength.update({int(k): v for k, v in (store.get("strength") or {}).items()})
     e.handed_back.update({int(k): [tuple(x) for x in v] for k, v in (store.get("handed_back") or {}).items()})
+    e.trigger_hops.update({int(k): int(v) for k, v in (store.get("trigger_hops") or {}).items()})
     e.dispositions.extend(store.logs("disposition", e.dispositions.maxlen))
     last = {}
     for d in e.dispositions:

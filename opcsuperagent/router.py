@@ -31,7 +31,8 @@ OUTCOMES = ("answer", "accept", "attach", "stop", "ignore")
 
 def build_prompt(board_lines, batches, rules=(), spill_dir=None):
     """batches: [(thread_key, strength, [内联的新消息], [内联的之前消息 / 话题上的工单 / 交回原因])]"""
-    out = [RULES, ""]
+    from .context import DATA_RULE
+    out = [RULES, DATA_RULE, ""]
     if any(b[1] == "inferred" for b in batches):
         out += [INFERRED, "", "已启用的规则："]
         out += [f"- {r.id}「{r.name}」：{r.instruction}" for r in rules] or ["（没有已启用的规则：推断候选一律 ignore）"]

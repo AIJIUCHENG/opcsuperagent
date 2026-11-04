@@ -190,6 +190,12 @@ def agent_api(hub, path, method, body, auth=""):
             hub._seen(dev, {k: b.get(k) for k in ("executor", "slots", "roles", "version", "paused")})
         return 200, {"ok": True, "lease": hub.lease}
     if path == "/claim":
+        with hub.lock:                              # 云端重启过、不认识这台执行端了：先让它重新报一次自己的信息，再派活
+            d = hub.devices.get(dev) or {}
+            if not d.get("info") and not d.get("asked"):  # 只问一次：老版本执行端不认这个信号，照常派活
+                hub._seen(dev)
+                hub.devices[dev]["asked"] = True
+                return 200, {"job": None, "hello": True}
         job = hub.claim(dev, tuple(b.get("roles") or ("worker",)), min(float(b.get("wait", CLAIM_WAIT)), CLAIM_WAIT))
         return 200, {"job": job}
     if path == "/poll":

@@ -30,13 +30,54 @@ dialog{border:0;padding:0;border-radius:14px;width:min(760px,96vw);max-height:90
 .dh{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}.dh b{font-size:16px}.dh .x{margin-left:auto;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}
 .db{padding:6px 18px 20px;overflow:auto;max-height:calc(90vh - 52px)}.kv{display:grid;grid-template-columns:6em 1fr;gap:3px 12px;font-size:13.5px}.kv span:nth-child(odd){color:var(--mut)}
 .tl{border-left:2px solid var(--line);margin:6px 0 0 6px;padding-left:14px}.tl div{position:relative;padding:3px 0;font-size:13px}.tl div::before{content:"";position:absolute;left:-19px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--line)}
-.tl .k{color:var(--mut);font-size:12px;margin-right:6px}code{background:#f0eee8;padding:1px 5px;border-radius:4px;font-size:12px}
+.tl .k{color:var(--mut);font-size:12px;margin-right:6px}
+.links{margin-left:auto;display:flex;gap:14px;font-size:13px}.links a{color:var(--acc);text-decoration:none}
+.tag{font-size:12px;padding:1px 9px;border-radius:99px;background:#fff1e0;color:var(--warn)}
+.m h3 .why{float:right;font-weight:400;font-size:12px;color:var(--acc);text-decoration:none}code{background:#f0eee8;padding:1px 5px;border-radius:4px;font-size:12px}
+
+.psum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}.psum .chip{font-size:12.5px;padding:2px 10px;border-radius:99px}
+.pbad{background:#fdecec;border:1px solid #f3c4c4;border-radius:var(--r);padding:10px 14px;margin-bottom:14px}.pbad a{color:inherit;cursor:pointer;text-decoration:underline;margin-right:12px}
+.pano{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px}
+@media(max-width:900px){.pano{grid-template-columns:1fr 1fr}}@media(max-width:560px){.pano{grid-template-columns:1fr}}
+.lane{display:flex;flex-direction:column;gap:0;position:relative}
+.lane>h4{margin:0 0 8px;font-size:12.5px;color:var(--mut);font-weight:600;letter-spacing:.04em}
+@media(min-width:901px){.lane:not(:last-child)::after{content:"→";position:absolute;right:-26px;top:46%;font-size:20px;color:#b9b3a6}}
+.dn{text-align:center;color:#b9b3a6;font-size:16px;line-height:22px}
+.pn{background:#fff;border:1px solid var(--line);border-left:5px solid #c9c4b8;border-radius:12px;padding:9px 12px;cursor:pointer;transition:box-shadow .15s}
+.pn:hover{box-shadow:0 3px 12px rgba(0,0,0,.07)}.pn.plan{border-style:dashed;border-left-style:dashed;cursor:default;background:transparent}
+.pn .pt{display:flex;align-items:center;gap:6px}.pn .pt b{font-size:13.5px;flex:1}.pn .pi{font-size:11px;color:var(--mut);min-width:1.4em}
+.pn .ps{font-size:11.5px;padding:0 8px;border-radius:99px;white-space:nowrap}
+.pn .pm{font-size:12.5px;margin-top:3px;font-variant-numeric:tabular-nums}.pn .pw{font-size:12px;margin-top:3px}
+.pn .pf{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:11.5px}.pn .pf .why{float:none;color:var(--acc);text-decoration:none;font-size:11.5px}
+.ploop{margin-top:26px;border:1px dashed #c9c4b8;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr 1fr;gap:16px;align-items:center}
+@media(max-width:900px){.ploop{grid-template-columns:1fr}}.ploop .lbl{font-size:13px;color:var(--mut);max-width:13em}
+
+.cfg h2{margin-top:16px}.cfg .st-l{font-size:13px;padding:3px 0 3px 10px;border-left:3px solid var(--line);margin:3px 0}
+.cfg .st-l.ok{border-color:var(--ok)}.cfg .st-l.warn{border-color:var(--warn);color:var(--warn)}.cfg .st-l.bad{border-color:var(--bad);color:var(--bad)}
+.cfg .fld{display:grid;grid-template-columns:11em 1fr;gap:4px 12px;align-items:start;margin:8px 0}.cfg .fld label{font-size:13px;color:#444;padding-top:5px}
+.cfg .fld input[type=text],.cfg .fld input[type=password],.cfg .fld input[type=number],.cfg .fld select,.cfg .fld textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.cfg .fld textarea{min-height:5em;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}.cfg .fld .h{grid-column:2;font-size:12px;color:var(--mut);margin-top:-2px}
+.cfg pre.steps{white-space:pre-wrap;background:#f6f5f1;padding:10px 12px;border-radius:8px;font-size:12.5px;line-height:1.7}
+.chat{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfaf7}.chat .msgs{max-height:300px;overflow:auto}
+.chat .mm{margin:6px 0;font-size:13.5px;white-space:pre-wrap}.chat .mm.me{text-align:right}.chat .mm span{display:inline-block;padding:6px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);max-width:88%;text-align:left}
+.chat .mm.me span{background:var(--acc2);border-color:#cfdaf7}.chat .row2{display:flex;gap:6px;margin-top:8px}.chat .row2 input{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit}
+.prop{border:1px solid #cfdaf7;background:#f3f6fd;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}.prop code{white-space:pre-wrap}
+.ok-msg{color:var(--ok);font-size:13px}
+.dh .why{color:var(--acc);text-decoration:none;font-size:12.5px;font-weight:400}.err-msg{color:var(--bad);font-size:13px}
+
+.viz{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 4px}.viz svg{display:block;width:100%;height:auto}
+.viz text{font-family:inherit}.viz .t14{font-size:14px;font-weight:600;fill:var(--ink)}.viz .t12{font-size:12px;fill:var(--mut)}.viz .t12w{font-size:12px}
+.viz [data-cfg],.viz [data-open]{cursor:pointer}.viz [data-cfg]:hover .bx,.viz [data-open]:hover .bx{stroke:#9aa6c2}
+@keyframes vflow{to{stroke-dashoffset:-18}}.vfl{stroke-dasharray:5 4;animation:vflow .9s linear infinite}
+@keyframes vpulse{0%,100%{opacity:1}50%{opacity:.45}}.vbad{animation:vpulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.vfl,.vbad{animation:none}}
+.vleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:8px 4px 0}.vleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>opcsuperagent · 面板</h1><span class="mut small" id="upd"></span><span class="mut small" id="ro"></span></header>
-<div class="tabs" id="tabs"><button data-t="ov" class="on">概览</button><button data-t="tk">工单</button><button data-t="th">话题</button><button data-t="ev">评估</button></div>
+<header><h1>opcsuperagent · 面板</h1><span class="tag" id="simtag" hidden>模拟数据</span><span class="mut small" id="upd"></span><span class="mut small" id="ro"></span><span class="links" id="links"></span></header>
+<div class="tabs" id="tabs"><button data-t="pv" class="on">全景</button><button data-t="pl">环节</button><button data-t="ov">概览</button><button data-t="tk">工单</button><button data-t="th">话题</button><button data-t="ev">评估</button></div>
 <div id="view"></div>
 </div>
 <dialog id="dlg"><div class="dh"><b id="dt"></b><span id="ds"></span><button class="x" onclick="dlg.close()">×</button></div><div class="db" id="dbody"></div></dialog>
@@ -48,10 +89,14 @@ const sec=x=>x==null?'—':x<60?x+' 秒':Math.round(x/6)/10+' 分';
 const H=()=>{let t='';try{t=localStorage.getItem('opc_token')||''}catch(e){}return t?{Authorization:'Bearer '+t}:{}};
 const chk=r=>{if(r.status==401){const t=prompt('这个面板需要口令（OPC_OWNER_TOKEN）');if(t){try{localStorage.setItem('opc_token',t)}catch(e){}location.reload()}throw new Error('401')}return r.json()};
 const get=u=>fetch(base+u,{headers:H()}).then(chk),post=(u,b)=>fetch(base+u,{method:'POST',headers:{'Content-Type':'application/json',...H()},body:JSON.stringify(b||{})}).then(chk);
-let tab='ov',sub={tk:'open',th:'active',ev:''},timer;
+const SIM=/\/about\/panel\/$/.test(base),ABOUT=SIM?base+'../':base+'../about/',ONPATH=/\/panel\/$/.test(base);
+const why=(a,t)=>ONPATH?`<a class=why href="${ABOUT}#${a}" target=_blank title="${t||'看这一块的设计原理'}">原理 ↗</a>`:'';
+if(ONPATH){$('#links').innerHTML=SIM?`<a href="${ABOUT}">← 回到说明</a><a href="${ABOUT}../panel/">真实面板</a>`:`<a href="${base}../">聊天</a><a href="${ABOUT}" target=_blank>说明</a>`}
+if(SIM){$('#simtag').hidden=false;document.title='opcsuperagent · 模拟面板'}
+let tab='pv',sub={tk:'open',th:'active',ev:'',ov:'',pv:'',pl:''},timer;
 const stCls=s=>s.startsWith('person')?'person':s.startsWith('working')?'working':s=='ended'?'ended':'';
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));load()};
-async function load(force){clearTimeout(timer);const ae=document.activeElement;if(!force&&ae&&ae.tagName=='INPUT'&&ae.value&&$('#view').contains(ae)){timer=setTimeout(load,3000);return}try{await ({ov:ovView,tk:tkView,th:thView,ev:evView})[tab]();$('#upd').textContent='更新于 '+new Date().toLocaleTimeString()}catch(e){$('#upd').textContent='读取失败'}timer=setTimeout(load,3000)}
+async function load(force){clearTimeout(timer);const ae=document.activeElement;if(!force&&ae&&ae.tagName=='INPUT'&&ae.value&&$('#view').contains(ae)){timer=setTimeout(load,3000);return}try{await ({pv:pvView,pl:plView,ov:ovView,tk:tkView,th:thView,ev:evView})[tab]();$('#upd').textContent='更新于 '+new Date().toLocaleTimeString()}catch(e){$('#upd').textContent='读取失败'}timer=setTimeout(load,3000)}
 
 async function ovView(){const o=await get('api/overview');const F=o.flow,FT=o.flow_text;
  const needs=o.needs.length?o.needs.map(n=>`<div class="card need"><div class=t><b>工单 #${n.id}「${esc(n.title)}」</b> <span class="st person">${esc(n.stage_text)}</span> <span class="mut small">${ago(n.created)}开的 · ${esc(n.requester)} 请求</span>
@@ -62,18 +107,18 @@ async function ovView(){const o=await get('api/overview');const F=o.flow,FT=o.fl
  const flowRows=Object.entries(F).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class=row><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${colors[k]||'#999'};margin-right:6px"></i>${esc(FT[k]||k)}</span><a data-flow="${k}">${v}</a></div>`).join('');
  const bar=total?`<div class=bar>${Object.entries(F).map(([k,v])=>`<i style="width:${v/total*100}%;background:${colors[k]||'#999'}"></i>`).join('')}</div>`:'';
  const R=o.router,W=o.work,X=o.executor,G=o.gate,MODE={off:'off：只处理明确请求',observe:'observe：推断只记录',auto:'auto：推断可以开工单'};
- $('#view').innerHTML=`<h2>现在有需要你的事吗？<span class=q>${o.needs.length} 件</span></h2>${needs}
+ $('#view').innerHTML=`<h2>现在有需要你的事吗？${why('panel').replace('class=why','class=why style="font-size:12px;margin-left:8px;color:var(--acc);text-decoration:none"')}<span class=q>${o.needs.length} 件</span></h2>${needs}
  ${probs?`<h2>系统问题</h2>${probs}`:''}
  <h2>系统在做对的事吗？<span class=q>最近 ${o.hours} 小时</span></h2>
  <div class=grid>
-  <div class="card m"><h3>消息去向</h3><div class=big>${total}</div>${bar}${flowRows||'<div class="mut small">还没有消息</div>'}</div>
-  <div class="card m"><h3>总管（Router）</h3><div class=big>${R.rounds} <span class="mut small">轮</span></div>
+  <div class="card m"><h3>消息去向${why('flow')}</h3><div class=big>${total}</div>${bar}${flowRows||'<div class="mut small">还没有消息</div>'}</div>
+  <div class="card m"><h3>总管（Router）${why('arch')}</h3><div class=big>${R.rounds} <span class="mut small">轮</span></div>
    <div class=row><span>评估的消息</span><span>${R.triggers}</span></div><div class=row><span>平均每批</span><span>${R.avg_batch??'—'} 条（最多 ${R.max_batch??'—'}）</span></div>
    <div class=row><span>每轮用时</span><span>中位 ${sec(R.med_sec)} · 90% ${sec(R.p90_sec)}</span></div>${R.errors?`<div class=row><span>出错</span><span style="color:var(--bad)">${R.errors} 轮</span></div>`:''}</div>
-  <div class="card m"><h3>工单</h3><div class=big>${W.open} <span class="mut small">进行中</span></div>
+  <div class="card m"><h3>工单${why('concepts')}</h3><div class=big>${W.open} <span class="mut small">进行中</span></div>
    <div class=row><span>新开</span><a data-go="tk:all">${W.created}</a></div><div class=row><span>已完成</span><span>${W.ended_completed}</span></div>
    <div class=row><span>无需处理</span><span>${W.ended_dropped}</span></div>${W.ended_discarded?`<div class=row><span>投机丢弃</span><span>${W.ended_discarded}</span></div>`:''}<div class=row><span>你叫停的</span><span>${W.ended_stopped}</span></div></div>
-  <div class="card m"><h3>两级过滤</h3><div class=big><a data-go="ev:inferred">${G.inferred_evals}</a> <span class="mut small">个推断候选评估</span></div>
+  <div class="card m"><h3>两级过滤${why('ch3')}</h3><div class=big><a data-go="ev:inferred">${G.inferred_evals}</a> <span class="mut small">个推断候选评估</span></div>
    <div class=row><span>接单模式</span><span>${esc(MODE[G.accept_mode]||G.accept_mode)}</span></div>
    <div class=row><span>规则</span><span>${G.rules.length?G.rules.map(r=>esc(r.name)+(r.speculative?'（投机）':'')).join('、'):'没有'} · v${G.policy_version}</span></div>
    <div class=row><span>其中开了工单</span><span>${G.inferred_accept}</span></div>
@@ -81,24 +126,217 @@ async function ovView(){const o=await get('api/overview');const F=o.flow,FT=o.fl
    ${G.speculative.started?`<div class=row><span>投机执行</span><span>${G.speculative.started} 个：交付 ${G.speculative.delivered} · 丢弃 ${G.speculative.discarded}</span></div>`:''}
    ${G.handback||G.follow?`<div class=row><span>交回总管 / 跟随话题</span><span>${G.handback} / ${G.follow}</span></div>`:''}
    ${G.filtered.map(f=>`<div class=row><span class="mut small">门禁：${esc(f.text)}</span><span>${f.n}</span></div>`).join('')}</div>
-  ${o.channels.length>1?`<div class="card m"><h3>信道</h3><div class=big>${o.channels.length} <span class="mut small">个来源</span></div>
+  ${o.channels.length>1?`<div class="card m"><h3>信道${why('ch4')}</h3><div class=big>${o.channels.length} <span class="mut small">个来源</span></div>
    ${o.channels.map(c=>`<div style="padding:3px 0;border-bottom:1px dashed #f0eee8;font-size:13px">${esc(c.source)} <span class="mut small">${c.structured?'结构化':'即时消息 ≤'+c.max_chars+' 字'}</span><div class="mut small">${c.threads} 个话题 · ${Object.values(c.replies).reduce((a,b)=>a+b,0)} 条回复</div></div>`).join('')}</div>`:''}
-  ${o.remote?`<div class="card m"><h3>执行端（你的电脑）</h3><div class=big>${o.remote.devices.filter(d=>d.online).length}/${o.remote.devices.length} <span class="mut small">在线</span></div>
+  ${o.remote?`<div class="card m"><h3>执行端（你的电脑）${why('ch5')}</h3><div class=big>${o.remote.devices.filter(d=>d.online).length}/${o.remote.devices.length} <span class="mut small">在线</span></div>
    ${o.remote.devices.map(d=>`<div style="padding:3px 0;border-bottom:1px dashed #f0eee8;font-size:13px">${d.online?'🟢':'⚪'} ${esc(d.name)}<div class="mut small">${d.online?(d.running.length?'在做 '+d.running.length+' 件':'空闲'):'离线 '+ago(d.last_seen)} · 做完 ${d.done} · ${esc(d.info.executor||'')} ${d.info.slots||1} 并发</div></div>`).join('')||'<div class="mut small">还没有执行端连上</div>'}
    <div class=row><span>排队等执行端</span><span>${o.remote.queued}</span></div>${o.remote.requeued?`<div class=row><span>掉线后收回重派</span><span>${o.remote.requeued}</span></div>`:''}</div>`:''}
-  ${o.watchdog?`<div class="card m"><h3>看门狗</h3><div class=big>${Object.values(o.watchdog.by_action).reduce((a,b)=>a+b,0)} <span class="mut small">次出手</span></div>
+  ${o.watchdog?`<div class="card m"><h3>看门狗${why('ch6')}</h3><div class=big>${Object.values(o.watchdog.by_action).reduce((a,b)=>a+b,0)} <span class="mut small">次出手</span></div>
    <div class=row><span>状态</span><span>${o.watchdog.enabled?'在岗':'暂停中'} · ${o.watchdog.last_check?ago(o.watchdog.last_check)+'巡检':'还没巡检'}</span></div>
    ${Object.entries(o.watchdog.by_action).map(([k,v])=>`<div class=row><span>${esc(WA[k]||k)}</span><span>${v}</span></div>`).join('')}
    ${o.watchdog.recent.slice(0,4).map(i=>`<div class="mut small" style="padding:2px 0">${ago(i.at)} ${i.ticket?`<a href=# data-open=${i.ticket}>#${i.ticket}</a> `:''}${esc(i.detail)}</div>`).join('')}
    <div style="display:flex;gap:6px;margin-top:8px"><input id=wdin placeholder="一句话修正，如：单次执行最长 1 小时" style="flex:1;min-width:0"><button class=b id=wdgo>改</button></div>
    <div class="mut small" id=wdout title="${esc(o.watchdog.describe)}">${esc(o.watchdog.describe)}</div></div>`:''}
-  <div class="card m"><h3>执行器</h3><div class=big>${X.busy}/${X.slots} <span class="mut small">槽位在用</span></div>
+  <div class="card m"><h3>执行器${why('exec')}</h3><div class=big>${X.busy}/${X.slots} <span class="mut small">槽位在用</span></div>
    <div class=row><span>排队等槽位</span><span>${X.queued}</span></div><div class=row><span>派工次数</span><span>${X.assignments}</span></div>
    <div class=row><span>全双工</span><span>${X.duplex?'支持：跑着时直接收新消息':'不支持：新消息等下一轮'}</span></div>
    ${X.midrun?`<div class=row><span>跑着时送进去的消息</span><span>${X.midrun}</span></div>`:''}${X.cancelled?`<div class=row><span>叫停中断的执行</span><span>${X.cancelled}</span></div>`:''}
    <div class=row><span>每次用时</span><span>中位 ${sec(X.med_run_sec)}</span></div><div class=row><span>等槽位</span><span>中位 ${sec(X.med_wait_sec)}</span></div>${X.errors?`<div class=row><span>出错</span><span style="color:var(--bad)">${X.errors}</span></div>`:''}</div>
  </div>
  <p class="mut small">直达工单 = 人在工单自己的话题里补充，不经过总管；门禁过滤 = 程序层（Fast Path）按名单和准入表挡掉；推断候选 = 没人明确请求、要总管对照规则逐条研判（Slow Path）；平均每批 &gt; 1 说明总管在批处理积压的消息。</p>`}
+
+
+// ---- 全景：整条流水线一张图，每个环节按实时数据标状态，点开看明细
+const PST={ok:['正常','var(--ok)','#eef7f0'],warn:['注意','var(--warn)','#fff4e5'],bad:['出错','var(--bad)','#fdecec'],idle:['空闲','#8a8f98','#f1efe9'],na:['无指标','#8a8f98','#f1efe9'],plan:['规划中','#8a8f98','#f1efe9']};
+const pnode=n=>{const s=PST[n.st];return `<div class="pn ${n.st}" style="border-left-color:${n.st=='idle'||n.st=='na'||n.st=='plan'?'#c9c4b8':s[1]}" data-cfg="${n.key}" title="点开：看现状、配置、问 AI">
+ <div class=pt><span class=pi>${n.no}</span><b>${esc(n.name)}</b><span class=ps style="color:${s[1]};background:${s[2]}">${s[0]}</span></div>
+ <div class=pm>${n.metric}</div>${n.why?`<div class="pw" style="color:${n.st=='bad'?'var(--bad)':n.st=='warn'?'var(--warn)':'var(--mut)'}">${esc(n.why)}</div>`:''}
+ <div class=pf><span class=mut>${n.sec}</span>${n.anchor?why(n.anchor):''}</div></div>`};
+function computeN(o){
+ const R=o.router,W=o.work,X=o.executor,G=o.gate,F=o.flow,RM=o.remote,WD=o.watchdog,S=o.store||{},now=Date.now()/1000;
+ const total=Object.values(F).reduce((a,b)=>a+b,0),n=k=>F[k]||0,P=o.problems||[],hit=re=>P.find(p=>re.test(p.what));
+ const online=RM?RM.devices.filter(d=>d.online).length:null;
+ const replies=o.channels.reduce((a,c)=>a+Object.values(c.replies).reduce((x,y)=>x+y,0),0);
+ const N={};
+ N.in={no:'§4',name:'信道入口',sec:'多信道 · §4.2',anchor:'ch4',go:'th:active',st:total?'ok':'idle',
+  metric:`${o.channels.length} 个来源 · ${total} 条消息`,why:total?'':'24 小时内没有消息'};
+ N.gate={no:'3',name:'门禁（Fast Path）',sec:'两级过滤 · §3.1',anchor:'ch3',go:'th:active',st:total?'ok':'idle',
+  metric:`挡掉 ${n('filtered')} · 直达工单 ${n('fanout')}`,why:(G.hop_limit?`跳数熔断 ${G.hop_limit} 次（上限 ${G.max_hops} 层）；`:'')+G.filtered.map(f=>f.text+' '+f.n).join('；')};
+ if(G.hop_limit)N.gate.st='warn';
+ const rq=n('queued'),noDev=RM&&online===0,stuck=noDev&&(rq>0||RM.queued>0||W.open>0);
+ N.router={no:'1',name:'总管（Slow Path）',sec:'双层架构 · §1–2 · §3.1',anchor:'arch',go:'ev:',
+  st:R.errors||hit(/总管/)||stuck?'bad':noDev||R.p90_sec>120||rq>3?'warn':R.rounds?'ok':'idle',
+  metric:`${R.rounds} 轮 · 每批 ${R.avg_batch??'—'} 条 · 90% ${sec(R.p90_sec)}`,
+  why:hit(/总管/)?hit(/总管/).what:stuck?'没有在线执行端，有消息在等：总管在执行端上跑，现在没法研判':noDev?'执行端离线：新消息会等它上线再研判':R.errors?`${R.errors} 轮出错`:rq?`${rq} 条在等评估`:R.p90_sec>120?'每轮用时偏长':''};
+ const dec=['accept','attach','answer','stop','ignore'].filter(k=>n(k)).map(k=>`${OT[k]} ${n(k)}`).join(' · ');
+ N.decide={no:'3',name:'五选一决定',sec:'推断强度 · 只记录模式 · §3.1',anchor:'ch3',go:'ev:',st:dec?'ok':'idle',
+  metric:dec||'还没有决定',why:`接单模式 ${G.accept_mode}`+(G.inferred_evals?` · 推断候选 ${G.inferred_evals}`:'')+(G.would_accept?` · 本会开工单 ${G.would_accept}`:'')};
+ N.ticket={no:'4',name:'工单与订阅',sec:'订阅与路由 · §3.2',anchor:'ch3',go:'tk:open',st:o.needs.length?'warn':W.created?'ok':'idle',
+  metric:`进行中 ${W.open} · 新开 ${W.created} · 完成 ${W.ended_completed}`,
+  why:o.needs.length?`${o.needs.length} 个工单等你`:(G.handback||G.follow)?`交回总管 ${G.handback} · 跟随话题 ${G.follow}`:''};
+ N.ctx={no:'5',name:'上下文组织',sec:'Inline & Spill · 链式召回 · §3.3',anchor:'ch3',go:'tk:all',st:S.errors?'bad':'na',
+  metric:'随工单存档，在工单详情的“完整记录”里看',why:S.errors?'存档出错':''};
+ const specRule=G.rules.some(r=>r.speculative),SP=G.speculative;
+ N.spec={no:'6',name:'投机执行',sec:'有价值才交付 · §3.4',anchor:'ch3',go:'tk:all',st:SP.started?'ok':'idle',
+  metric:`开始 ${SP.started} · 交付 ${SP.delivered} · 丢弃 ${SP.discarded}`,why:specRule?'':'没有标记“投机”的规则，不会触发'};
+ const slowWait=X.longest_wait_sec>120;
+ N.exec={no:'7',name:'执行器 · 全双工',sec:'start / deliver / cancel · §4.1',anchor:'exec',go:'tk:open',
+  st:X.errors||hit(/执行器/)?'bad':slowWait||hit(/槽位/)?'warn':X.assignments?'ok':'idle',
+  metric:`${X.busy}/${X.slots} 槽位 · 排队 ${X.queued} · 每次 ${sec(X.med_run_sec)}`,
+  why:hit(/执行器|槽位/)?hit(/执行器|槽位/).what:X.errors?`出错 ${X.errors} 次`:(X.midrun||X.cancelled)?`跑着时送进 ${X.midrun} · 叫停 ${X.cancelled}`:''};
+ N.byom=RM?{no:'8',name:'执行端（你的电脑）',sec:'BYOM · §5',anchor:'ch5',go:'ov:',
+  st:stuck?'bad':online===0||RM.oldest_queued_sec>60||RM.requeued?'warn':'ok',
+  metric:`${online}/${RM.devices.length} 在线 · 在做 ${RM.running} · 排队 ${RM.queued}`,
+  why:online===0?(RM.devices.length?'执行端全部离线：电脑关机、睡眠或程序没在跑':'还没有执行端连上')+(stuck?'，有活在等':''):RM.requeued?`掉线收回重派 ${RM.requeued} 次`:RM.oldest_queued_sec>60?`有活排队 ${sec(RM.oldest_queued_sec)}`:RM.devices.filter(d=>d.online).map(d=>d.name).join('、')}
+  :{no:'8',name:'执行端',sec:'BYOM · §5',anchor:'ch5',st:'na',metric:'本机直连执行器，没有远端执行端'};
+ N.store={no:'8',name:'状态存储',sec:'存算分离 · §5',anchor:'ch5',go:'ov:',st:S.errors||hit(/数据库/)?'bad':S.on?'ok':'warn',
+  metric:`SQLite ${S.on?'在用':'没开'} · 出错 ${S.errors||0}`,why:S.on?'重启后工单、话题、决定都会恢复':'没开数据库：重启会丢状态'};
+ N.out={no:'§4',name:'汇报 · 统一出口',sec:'一句话 + 完整记录 · §4.2',anchor:'ch4',go:'th:active',st:replies?'ok':'idle',
+  metric:`${replies} 条回复回到原话题`,why:o.channels.map(c=>`${c.source} ${Object.values(c.replies).reduce((a,b)=>a+b,0)}`).join(' · ')};
+ N.needs={no:'2',name:'需要你的事',sec:'看板 · §2',anchor:'panel',go:'ov:',st:o.needs.length?'warn':'ok',
+  metric:o.needs.length?`${o.needs.length} 件等你回答或处理`:'没有需要你的事',why:o.needs.slice(0,2).map(x=>`#${x.id} ${x.stage_text}`).join('；')};
+ if(WD){const age=WD.last_check?now-WD.last_check:1e9,acts=Object.values(WD.by_action).reduce((a,b)=>a+b,0),esc_=WD.by_action.escalate||0;
+  N.wd={no:'9',name:'看门狗 Watchdog',sec:'外部回路 · §6',anchor:'ch6',go:'ov:',
+   st:!WD.enabled?'warn':age>Math.max(60,(WD.settings.interval_s||5)*12)?'bad':esc_||WD.by_action.error?'warn':'ok',
+   metric:`${acts} 次出手 · ${WD.last_check?ago(WD.last_check)+'巡检':'还没巡检'}`,
+   why:!WD.enabled?'看门狗暂停中':age>Math.max(60,(WD.settings.interval_s||5)*12)?'好久没巡检了：看门狗可能卡住':esc_?`找你 ${esc_} 次`:WD.recent[0]?WD.recent[0].detail:''}}
+ else N.wd={no:'9',name:'看门狗 Watchdog',sec:'外部回路 · §6',anchor:'ch6',st:'na',metric:'没开'};
+ N.__=0;N.sec={no:'10',name:'安全与隐私',sec:'端侧本地策略 · 凭据不进上下文 · 人工接管 · §8.4',anchor:'road',st:'plan',metric:'还没做：路线图第 10 步'};
+ delete N.__;Object.entries(N).forEach(([k,v])=>v.key=k);PGO=Object.fromEntries(Object.entries(N).map(([k,v])=>[k,v.go]));
+ return N}
+async function plView(){const o=await get('api/overview'),N=computeN(o);
+ const all=Object.values(N),cnt=k=>all.filter(x=>x.st==k).length,badOnes=all.filter(x=>x.st=='bad'||x.st=='warn');
+ const lane=(t,ks)=>`<div class=lane><h4>${t}</h4>${ks.map(k=>pnode(N[k])).join('<div class=dn>↓</div>')}</div>`;
+ $('#view').innerHTML=`<h2>全景：一条消息从进来到交付，每个环节现在怎么样 <span class=q>最近 ${o.hours} 小时 · 每 3 秒刷新</span></h2>
+ <div class=psum>${['bad','warn','ok','idle','na','plan'].filter(k=>cnt(k)).map(k=>`<span class=chip style="color:${PST[k][1]};background:${PST[k][2]}">${PST[k][0]} ${cnt(k)}</span>`).join('')}</div>
+ ${badOnes.length?`<div class=pbad ${cnt('bad')?'':'style="background:#fff4e5;border-color:#f0d2a8"'}><b>要看的环节：</b>${badOnes.sort((a,b)=>(a.st=='bad'?0:1)-(b.st=='bad'?0:1)).map(x=>`<a data-cfg="${x.key}">${esc(x.name)}：${esc(x.why||PST[x.st][0])}</a>`).join('')}</div>`:'<div class=quiet style="margin-bottom:14px">所有环节都正常（或空闲）。</div>'}
+ <div class=pano>${lane('① 进来',['in','gate'])}${lane('② 研判',['router','decide'])}${lane('③ 执行',['ticket','ctx','spec','exec'])}${lane('④ 落地与出去',['byom','store','out','needs'])}</div>
+ <div class=ploop><div class=lbl>↺ 外部回路和规划中的环节：看门狗盯着上面每一步</div>${pnode(N.wd)}${pnode(N.sec)}</div>
+ <p class="mut small" style="margin-top:14px">颜色只看实时数据：出错 = 正在影响使用；注意 = 有积压、等你或偏慢；空闲 = 这段时间没走到这一步；无指标 = 这一步没有单独的数字，点开看明细。点任意环节：看它现在怎么配、哪里不对，改设置或让 AI 带你配（确认才生效）；“原理 ↗”跳到说明页对应章节。</p>`}
+
+
+// ---- 配置侧栏：点环节 → 现状、表单、AI 引导（改动单确认才生效）
+let PGO={},CFG=null;const CHATS={};
+const lvl={ok:'ok',warn:'warn',bad:'bad',info:''};
+async function openCfg(key){
+ let v;try{v=await get('api/guide/'+key)}catch(e){return}
+ if(!v||v.error){$('#dt').textContent='配置';$('#ds').innerHTML='';$('#dbody').innerHTML=`<p class=mut>${SIM?'模拟面板只演示，不能配置。到真实面板里点环节就能配。':'这一步还不能在这里配置。'}</p>`;if(!dlg.open)dlg.showModal();return}
+ CFG={key,v};const C=CHATS[v.id]||(CHATS[v.id]={msgs:[],prop:null,job:null});
+ $('#dt').textContent=v.title;$('#ds').innerHTML=`${why(v.anchor)}${PGO[key]?` <a class=why href=# data-go="${PGO[key]}" style="margin-left:10px">看明细</a>`:''}`;
+ const F=v.fields.map(f=>{const cur=v.current[f.key],id='f_'+f.key;let inp;
+  if(f.type=='bool')inp=`<input type=checkbox id=${id} ${cur?'checked':''}>`;
+  else if(f.type=='secret')inp=`<input type=password id=${id} placeholder="${cur?'已填（留空 = 不改）':'未填'}" autocomplete=off>`;
+  else if(f.type=='enum')inp=`<select id=${id}>${f.options.map(o=>`<option ${o==cur?'selected':''}>${o}</option>`).join('')}</select>`;
+  else if(f.type=='int')inp=`<input type=number id=${id} value="${esc(cur)}" min=${f.min} max=${f.max}>`;
+  else if(f.type=='list')inp=`<textarea id=${id}>${esc((cur||[]).join('\n'))}</textarea>`;
+  else if(f.type=='rules')inp=`<textarea id=${id} style="min-height:9em">${esc(JSON.stringify(cur||[],null,1))}</textarea>`;
+  else inp=`<input type=text id=${id} value="${esc(cur??'')}">`;
+  return `<div class=fld><label for=${id}>${esc(f.label)}</label><div>${inp}</div>${f.help?`<div class=h>${esc(f.help)}</div>`:''}</div>`}).join('');
+ $('#dbody').innerHTML=`<div class=cfg><p>${esc(v.explain)}</p>
+  <h2>现在怎么样</h2>${v.status.map(s=>`<div class="st-l ${lvl[s.level]||''}">${esc(s.text)}</div>`).join('')||'<div class="mut small">没有数据</div>'}
+  ${v.fields.length?`<h2>设置</h2>${F}<p><button class="b pri" id=cfgsave>保存</button> ${v.id=='channels'?'<button class=b id=cfgtest>测试飞书连接</button>':''} <span id=cfgmsg></span></p>`:''}
+  ${v.steps?`<details ${v.current.enabled?'':'open'}><summary style="cursor:pointer;font-weight:600;margin:12px 0 6px">飞书后台要怎么设</summary><pre class=steps>${esc(v.steps)}</pre></details>`:''}
+  <h2>问 AI <span class=q>${v.ai?'用你电脑上的 Claude（总管角色），它只能提改动单，你点确认才生效；密钥它看不到':'执行端不在线：AI 暂时用不了，表单照样能改'}</span></h2>
+  <div class=chat><div class=msgs id=cmsgs></div><div id=cprop></div>
+   <div class=row2><input id=cin placeholder="${v.fields.length?'比如：帮我把飞书接上 / 只让我和小王能派活':'比如：这一步现在正常吗？要怎么改？'}" ${v.ai?'':'disabled'}><button class="b pri" id=csend ${v.ai?'':'disabled'}>发送</button><button class=b id=creset title="重新开始这段对话">新对话</button></div></div>
+  ${v.history.length?`<h2>最近的改动</h2>${v.history.map(h=>`<div class=small><span class=mut>${new Date(h.at*1000).toLocaleString()}</span> ${esc(Object.entries(h.changes).map(([k,x])=>k+' = '+(typeof x=='object'?JSON.stringify(x):x)).join('；'))}</div>`).join('')}`:''}</div>`;
+ drawChat();if(!dlg.open)dlg.showModal()}
+function drawChat(){if(!CFG)return;const C=CHATS[CFG.v.id],m=$('#cmsgs');if(!m)return;
+ m.innerHTML=C.msgs.map(x=>`<div class="mm ${x.me?'me':''}"><span>${esc(x.text)}</span></div>`).join('')+(C.job?'<div class="mm"><span class=mut>AI 在想……（执行端上的 Claude）</span></div>':'');m.scrollTop=m.scrollHeight;
+ const P=C.prop,fl=Object.fromEntries(CFG.v.fields.map(f=>[f.key,f.label]));
+ $('#cprop').innerHTML=P?`<div class=prop><b>AI 提议改：</b>${Object.entries(P).map(([k,x])=>`<div>${esc(fl[k]||k)}：<code>${esc(typeof x=='object'?JSON.stringify(x,null,1):String(x))}</code> <span class=mut>（现在 ${esc(JSON.stringify(CFG.v.current[k]))}）</span></div>`).join('')}
+   <p style="margin:8px 0 0"><button class="b pri" id=pok>确认应用</button> <button class=b id=pno>不用了</button></p></div>`:''}
+function formChanges(){const out={};for(const f of CFG.v.fields){const el=$('#f_'+f.key);if(!el)continue;const cur=CFG.v.current[f.key];let x;
+  if(f.type=='bool')x=el.checked;else if(f.type=='secret'){if(!el.value.trim())continue;x=el.value.trim()}
+  else if(f.type=='int')x=Number(el.value);else if(f.type=='list')x=el.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  else if(f.type=='rules'){try{x=JSON.parse(el.value||'[]')}catch(e){throw new Error('规则不是合法的 JSON')}}else x=el.value.trim();
+  if(f.type=='secret'||JSON.stringify(x)!==JSON.stringify(cur))out[f.key]=x}return out}
+async function applyCfg(ch,src){const r=await post('api/guide/'+CFG.key+'/apply',{changes:ch});
+ if(!r.ok){$('#cfgmsg')&&($('#cfgmsg').innerHTML=`<span class=err-msg>${esc((r.errors||[r.error]).join('；'))}</span>`);return r}
+ const C=CHATS[CFG.v.id];C.prop=null;if(src=='ai')C.msgs.push({text:'（已应用：'+Object.keys(r.applied).join('、')+'）'});
+ await openCfg(CFG.key);$('#cfgmsg')&&($('#cfgmsg').innerHTML='<span class=ok-msg>已保存，已经生效</span>');load(true);return r}
+async function askAI(reset){const t=$('#cin').value.trim();if(!t&&!reset)return;const C=CHATS[CFG.v.id];
+ if(reset){C.msgs=[];C.prop=null;C.reset=true;drawChat();if(!t)return}
+ $('#cin').value='';C.msgs.push({me:1,text:t});const r=await post('api/guide/'+CFG.key+'/ask',{text:t,reset:!!C.reset});C.reset=false;
+ if(!r.ok){C.msgs.push({text:'⚠ '+r.error});drawChat();return}C.job=r.job;drawChat();pollAI(CFG.v.id,r.job)}
+async function pollAI(id,job){const C=CHATS[id];for(let i=0;i<240;i++){await new Promise(s=>setTimeout(s,1500));let j;try{j=await get('api/guide/job/'+job)}catch(e){continue}
+  if(!j.done)continue;C.job=null;if(j.error)C.msgs.push({text:'⚠ '+j.error});else{C.msgs.push({text:j.reply});C.prop=j.proposal;if(j.proposal_errors&&j.proposal_errors.length)C.msgs.push({text:'（AI 提的有些改动不合规，已去掉：'+j.proposal_errors.join('；')+'）'})}
+  if(CFG&&CFG.v.id==id)drawChat();return}C.job=null;C.msgs.push({text:'⚠ 等太久了：执行端可能很忙或离线'});drawChat()}
+document.addEventListener('click',async e=>{const t=e.target;
+ const cf=!t.closest('a.why')&&t.closest('[data-cfg]');if(cf){e.preventDefault();e.stopPropagation();return openCfg(cf.dataset.cfg)}
+ if(t.id=='cfgsave'){let ch;try{ch=formChanges()}catch(err){$('#cfgmsg').innerHTML=`<span class=err-msg>${esc(err.message)}</span>`;return}
+  if(!Object.keys(ch).length){$('#cfgmsg').innerHTML='<span class=mut>没有改动</span>';return}return applyCfg(ch,'form')}
+ if(t.id=='cfgtest'){$('#cfgmsg').innerHTML='<span class=mut>测试中……</span>';const r=await post('api/guide/'+CFG.key+'/test');$('#cfgmsg').innerHTML=`<span class=${r.ok?'ok-msg':'err-msg'}>${esc(r.text)}</span>`;return}
+ if(t.id=='csend')return askAI(false);if(t.id=='creset')return askAI(true);
+ if(t.id=='pok'){const C=CHATS[CFG.v.id];return applyCfg(C.prop,'ai')}
+ if(t.id=='pno'){CHATS[CFG.v.id].prop=null;CHATS[CFG.v.id].msgs.push({text:'（没应用）'});return drawChat()}
+ if(t.closest('[data-go]')&&dlg.open&&CFG)dlg.close()},true);
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='cin'&&!e.isComposing){e.preventDefault();askAI(false)}});
+
+
+// ---- 全景（可视化）：来源 → 门禁 → 总管 → 工单 → 执行端，结果沿虚线回到原话题；外圈是看门狗。线在流动 = 最近 5 分钟有东西走过
+const VSC={ok:'#1a7f37',warn:'#b25e00',bad:'#c62828',idle:'#c9c4b8',na:'#c9c4b8',plan:'#c9c4b8'};
+const SRCN={web:'网页聊天',feishu:'飞书',console:'终端',github:'GitHub'};
+const cut=(s,n)=>{s=String(s??'');return s.length>n?s.slice(0,n-1)+'…':s};
+function vbox(x,y,w,h,title,sub,st,attr,fill){const c=VSC[st]||VSC.idle;
+ return `<g ${attr}><rect class=bx x=${x} y=${y} width=${w} height=${h} rx=10 fill="${fill||'#fff'}" stroke="var(--line)" stroke-width=1 ${st=='plan'?'stroke-dasharray="4 3"':''}/>
+ <rect x=${x} y=${y+8} width=4 height=${h-16} rx=2 fill="${c}" ${st=='bad'?'class=vbad':''}/>
+ <text class=t14 x=${x+16} y=${y+h/2-(sub?8:0)} dominant-baseline=central>${esc(title)}</text>${sub?`<text class=t12 x=${x+16} y=${y+h/2+11} dominant-baseline=central>${esc(sub)}</text>`:''}</g>`}
+function vedge(d,st,live,w,title){const c=st=='bad'?VSC.bad:live?(VSC[st]&&st!='idle'?VSC[st]:'#5b7fe0'):'#d6d2c8';
+ return `<path d="${d}" fill=none stroke="${c}" stroke-width="${w||1.5}" ${live&&st!='bad'?'class=vfl':''} marker-end="url(#va)"><title>${esc(title||'')}</title></path>`}
+async function pvView(){const [o,tks,ths]=await Promise.all([get('api/overview'),get('api/tickets?which=all'),get('api/threads?which=active')]);
+ const N=computeN(o),now=Date.now()/1000,rec=t=>t&&now-t<300,W=o.work,X=o.executor;
+ const srcLast={};ths.forEach(t=>{srcLast[t.source]=Math.max(srcLast[t.source]||0,t.last||0)});
+ const lastIn=Math.max(0,...Object.values(srcLast));
+ const T=tks.filter(t=>!t.ended||now-t.ended.at<900).sort((a,b)=>(!!a.ended-!!b.ended)||(b.created-a.created));
+ const shown=T.slice(0,6),more=T.length-shown.length,recentEnd=tks.some(t=>t.ended&&rec(t.ended.at));
+ const S=o.channels.length?o.channels:[{source:'web',threads:0,replies:{}}];
+ // 布局（viewBox 宽 1000）
+ const sx=24,sw=180,sh=58,sg=16,top=58;
+ const tx=640,tw=336,ty=34,ph=50,pg=10;
+ const tH=Math.max(150,46+Math.max(1,shown.length)*(ph+pg)+(more?22:0));
+ const srcH=S.length*(sh+sg)-sg,midY=top+Math.max(srcH,tH-24)/2;
+ const gx=258,gw=150,gh=64,rx=450,rw=150;
+ const ex=tx,ew=tw,eh=66,ey=ty+tH+44;
+ const H=ey+eh+78;
+ let g='';
+ g+=`<defs><marker id=va viewBox="0 0 10 10" refX=8 refY=5 markerUnits=userSpaceOnUse markerWidth=10 markerHeight=10 orient=auto-start-reverse><path d="M2 1L8 5L2 9" fill=none stroke=context-stroke stroke-width=1.5 stroke-linecap=round stroke-linejoin=round/></marker></defs>`;
+ const wd=N.wd;g+=`<g data-cfg=wd><rect x=6 y=6 width=988 height=${H-12} rx=18 fill=none stroke="${wd.st=='bad'?VSC.bad:wd.st=='warn'?VSC.warn:'#c9c4b8'}" stroke-width=${wd.st=='ok'?1:1.6} stroke-dasharray="7 6"/>
+  <text class=t12w x=24 y=${H-22} fill="${wd.st=='bad'?VSC.bad:wd.st=='warn'?VSC.warn:'var(--mut)'}">↺ 看门狗（外圈）：${esc(wd.metric)}${wd.why?' · '+esc(cut(wd.why,40)):''}</text></g>`;
+ // 来源
+ S.forEach((c,i)=>{const y=top+i*(sh+sg),n=Object.values(c.replies||{}).reduce((a,b)=>a+b,0),live=rec(srcLast[c.source]);
+  g+=vbox(sx,y,sw,sh,SRCN[c.source]||c.source,`${c.threads} 个话题 · 回复 ${n}`,live?'ok':(c.threads?'ok':'idle'),'data-cfg=in');
+  g+=vedge(`M${sx+sw} ${y+sh/2} C${sx+sw+34} ${y+sh/2} ${gx-34} ${midY} ${gx-2} ${midY}`,N.gate.st,live,1+Math.min(3,Math.log2(1+c.threads)),'进来的消息')});
+ // 门禁、总管
+ g+=vbox(gx,midY-gh/2,gw,gh,'门禁',N.gate.metric.replace(' · ','，'),N.gate.st,'data-cfg=gate');
+ g+=vedge(`M${gx+gw} ${midY} L${rx-2} ${midY}`,N.router.st,rec(lastIn),2,'放行的消息交给总管');
+ g+=vbox(rx,midY-gh/2,rw,gh,'总管',cut(N.router.metric.split(' · ').slice(0,2).join(' · '),18),N.router.st,'data-cfg=router');
+ g+=vedge(`M${rx+rw} ${midY} L${tx-2} ${midY}`,N.router.st,W.open>0||rec(lastIn),2,'开工单 / 交给已有工单');
+ // 工单
+ g+=`<g data-cfg=ticket><rect class=bx x=${tx} y=${ty} width=${tw} height=${tH} rx=14 fill="#faf9f6" stroke="var(--line)"/>
+  <text class=t14 x=${tx+16} y=${ty+22} dominant-baseline=central>工单</text><text class=t12 x=${tx+tw-16} y=${ty+22} text-anchor=end dominant-baseline=central>进行中 ${W.open} · 完成 ${W.ended_completed}</text></g>`;
+ if(!shown.length)g+=`<text class=t12 x=${tx+tw/2} y=${ty+86} text-anchor=middle>现在没有工单。说一句话就会出现在这里。</text>`;
+ shown.forEach((t,i)=>{const y=ty+44+i*(ph+pg),st=t.ended?'idle':t.stage.startsWith('person')?'warn':t.stage.startsWith('working')?'ok':'idle';
+  const fill=t.ended?'#f6f5f1':st=='warn'?'#fff8ee':st=='ok'?'#f3f6fd':'#fff';
+  g+=vbox(tx+12,y,tw-24,ph,cut(`#${t.id} ${t.title}`,22),cut(t.question||t.stage_text,26),st=='ok'?'ok':st,`data-open=${t.id}`,fill).replace(VSC.ok,'#2f5bd3')});
+ if(more)g+=`<text class=t12 x=${tx+tw/2} y=${ty+tH-12} text-anchor=middle data-go="tk:all">还有 ${more} 个 →</text>`;
+ // 执行端
+ const dev=o.remote?o.remote.devices.filter(d=>d.online).map(d=>d.name).join('、')||'没有在线的执行端':'本机执行器';
+ g+=vedge(`M${tx+tw/2} ${ty+tH} L${tx+tw/2} ${ey-2}`,N.exec.st=='bad'?'bad':N.byom.st,X.busy>0,2,'派工给执行端');
+ g+=vbox(ex,ey,ew,eh,'执行端 · '+cut(dev,14),`${N.exec.metric.split(' · ')[0]} · ${N.byom.metric.split(' · ')[0]}`,N.exec.st=='bad'?'bad':N.byom.st,'data-cfg=byom');
+ // 回到原话题
+ const ry=ey+eh/2,bx=sx+sw/2,by=top+srcH+4;
+ g+=vedge(`M${ex-2} ${ry} L${bx+14} ${ry} Q${bx} ${ry} ${bx} ${ry-14} L${bx} ${by+8}`,N.out.st,recentEnd,1.5,'结果回到原话题');
+ g+=`<g data-cfg=out><text class=t12 x=${(bx+ex)/2} y=${ry-10} text-anchor=middle>结果沿这条线回到原话题 · ${esc(N.out.metric.replace('回到原话题',''))}</text></g>`;
+ // 存储、需要你
+ g+=`<g data-cfg=store><text class=t12w x=${(bx+ex)/2} y=${ry+20} text-anchor=middle fill="${N.store.st=='bad'?VSC.bad:'var(--mut)'}">状态存储：${esc(N.store.metric)}</text></g>`;
+ if(o.needs.length)g+=`<g data-cfg=needs><rect x=${rx-10} y=${midY+gh/2+22} width=${rw+20} height=30 rx=15 fill="#fff1e0"/><text class=t12w x=${rx+rw/2} y=${midY+gh/2+37} text-anchor=middle dominant-baseline=central fill="${VSC.warn}">${o.needs.length} 件事在等你 →</text></g>`;
+ const all=Object.values(N),cnt=k=>all.filter(x=>x.st==k).length,badOnes=all.filter(x=>x.st=='bad'||x.st=='warn');
+ $('#view').innerHTML=`<h2>全景 <span class=q>实时 · 线在流动 = 最近 5 分钟有东西走过 · 点任意节点看现状、配置、问 AI</span></h2>
+ <div class=psum>${['bad','warn','ok','idle','na','plan'].filter(k=>cnt(k)).map(k=>`<span class=chip style="color:${PST[k][1]};background:${PST[k][2]}">${PST[k][0]} ${cnt(k)}</span>`).join('')}</div>
+ ${badOnes.length?`<div class=pbad ${cnt('bad')?'':'style="background:#fff4e5;border-color:#f0d2a8"'}><b>要看的环节：</b>${badOnes.sort((a,b)=>(a.st=='bad'?0:1)-(b.st=='bad'?0:1)).map(x=>`<a data-cfg="${x.key}">${esc(x.name)}：${esc(x.why||PST[x.st][0])}</a>`).join('')}</div>`:''}
+ <div class=viz><svg viewBox="0 0 1000 ${H}" role=img aria-label="系统全景：来源、门禁、总管、工单、执行端和看门狗的实时状态">${g}</svg></div>
+ <div class=vleg><span><i style="background:${VSC.ok}"></i>正常</span><span><i style="background:#2f5bd3"></i>在做</span><span><i style="background:${VSC.warn}"></i>等你 / 注意</span><span><i style="background:${VSC.bad}"></i>出错</span><span><i style="background:${VSC.idle}"></i>空闲 / 完成</span><span>虚线在动：有东西正在走过</span><span>“环节”标签页是同一份数据的列表版</span></div>`}
 
 const segs=(k,opts)=>`<span class=seg>${opts.map(([v,l])=>`<button data-seg="${k}:${v}" class="${sub[k]==v?'on':''}">${l}</button>`).join('')}</span>`;
 async function tkView(){const rows=await get('api/tickets?which='+sub.tk);

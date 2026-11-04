@@ -16,7 +16,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import panel
+from . import panel, site
+from .guide import Guide
 from .channels.web import WebChannel
 from .engine import Engine
 from .executors.mock import MockExecutor
@@ -28,7 +29,7 @@ from .watchdog import Watchdog
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def build(data_dir, agent_token, owner="me", router="remote", max_workers=3, lease=30, policy=None, watchdog=None):
+def build(data_dir, agent_token, owner="me", router="remote", max_workers=3, lease=30, policy=None, watchdog=None, public_url=""):
     """policy：配置文件里的 {accept_mode, allowed, rules}；配置改了才覆盖数据库里的策略（面板上临时改的模式不会被启动冲掉）。"""
     os.makedirs(data_dir, exist_ok=True)
     store = Store(os.path.join(data_dir, "opcsuperagent.db"))
@@ -51,6 +52,7 @@ def build(data_dir, agent_token, owner="me", router="remote", max_workers=3, lea
         w.s.update(watchdog)
         store.write(kv=[("watchdog_from_config", watchdog)])
     w.start()                                                   # §6：外部控制回路（一句话修正先用规则解析）
+    Guide(e, hub, data_dir, owner, public_url)                  # 配置向导 + 飞书信道（运行时设置在数据目录里）
     return e, ch, hub
 
 
@@ -58,7 +60,7 @@ def build_from_config(cfg):
     s = cfg.data["server"]
     return build(cfg.data_dir(), cfg.secrets["OPC_AGENT_TOKEN"], cfg.owner(), s["router"], int(s["max_workers"]),
                  policy={"accept_mode": cfg.data["policy"]["accept_mode"], "allowed": cfg.allowed(), "rules": cfg.data["policy"]["rules"]},
-                 watchdog=cfg.data["watchdog"])
+                 watchdog=cfg.data["watchdog"], public_url=cfg.server_url())
 
 
 def serve(cfg, block=True):
@@ -104,18 +106,28 @@ def make_handler(e, ch, hub, owner_token, owner="JIUCHENG"):
             raw = self.rfile.read(n) if n else b""
             u = urlparse(self.path)
             p = u.path
+            if p == "/feishu/event" and method == "POST":      # 飞书事件回调：不要口令，用 Verification Token 校验
+                f = getattr(e, "guide", None) and e.guide.feishu
+                return self.js(*(f.handle_event(raw) if f else (404, {"error": "飞书信道没启用"})))
             if p.startswith("/agent/"):
                 code, obj = agent_api(hub, p[len("/agent"):], method, raw, self.headers.get("Authorization", ""))
                 return self.js(code, obj)
             if p in ("/", "/index.html"):
                 with open(os.path.join(HERE, "chat.html"), "rb") as f:
                     return self.out(200, "text/html; charset=utf-8", f.read())
-            if p == "/panel":
-                self.send_response(301); self.send_header("Location", "/panel/"); self.end_headers(); return
+            if p in ("/panel", "/about"):                   # 相对地址：挂在 nginx 的 /opc/ 下面也能跳对
+                self.send_response(301); self.send_header("Location", p[1:] + "/"); self.end_headers(); return
+            if p.startswith("/about/"):                     # 说明：设计网页 + 模拟面板，只读、没有真实数据，不要口令
+                code, ctype, body = site.handle(p[len("/about"):] + ("?" + u.query if u.query else ""), method, raw)
+                if not isinstance(body, (bytes, str)):
+                    body = json.dumps(body, ensure_ascii=False)
+                return self.out(code, ctype, body)
             if p == "/panel/":                              # 页面本身不含数据，数据接口要口令
                 return self.out(*panel.handle(lambda: e, "/", "GET"))
             if not authed(self):
                 return self.js(401, {"error": "需要口令"})
+            if p.startswith("/panel/api/guide/") and getattr(e, "guide", None):
+                return self.js(*guide_api(e.guide, p[len("/panel/api/guide/"):], method, raw))
             if p.startswith("/panel/"):
                 rest = p[len("/panel"):] + ("?" + u.query if u.query else "")
                 return self.out(*panel.handle(lambda: e, rest, method, raw, owner))
@@ -138,6 +150,29 @@ def make_handler(e, ch, hub, owner_token, owner="JIUCHENG"):
             self.route("POST")
 
     return H
+
+
+def guide_api(g, rest, method, raw):
+    """面板的配置向导接口（要口令）：GET <环节> · POST <环节>/apply|ask|test · GET job/<id>。"""
+    try:
+        b = json.loads(raw or b"{}") if method == "POST" else {}
+    except ValueError:
+        return 400, {"error": "body 不是 JSON"}
+    parts = [x for x in rest.split("/") if x]
+    if len(parts) == 2 and parts[0] == "job" and method == "GET":
+        return 200, g.job(parts[1])
+    if len(parts) == 1 and method == "GET":
+        v = g.view(parts[0])
+        return (200, v) if v else (404, {"error": "没有这个环节"})
+    if len(parts) == 2 and method == "POST":
+        node, act = parts
+        if act == "apply":
+            return 200, g.apply(node, b.get("changes") or {})
+        if act == "ask":
+            return 200, g.ask(node, str(b.get("text", "")).strip()[:2000], bool(b.get("reset")))
+        if act == "test":
+            return 200, g.test(node)
+    return 404, {"error": "not found"}
 
 
 def main():

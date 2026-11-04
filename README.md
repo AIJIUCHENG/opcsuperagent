@@ -10,7 +10,7 @@ DeepSeek《Super-agent 设计探索》架构的独立开源实现 · 纯 Python 
 [![test](https://github.com/AIJIUCHENG/opcsuperagent/actions/workflows/test.yml/badge.svg)](https://github.com/AIJIUCHENG/opcsuperagent/actions/workflows/test.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/tests-68%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)](tests)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff69b4.svg)](CONTRIBUTING.md)
 
@@ -53,6 +53,7 @@ opcsuperagent 把会话变成系统的实现细节。你面对的始终是**一�
 - 💾 **存算分离 / BYOM**：云端常驻存状态；执行端跑在你自己的电脑上、用你自己的模型账号。电脑不需要公网 IP，凭据和代码不离开本机。
 - 🐕 **Watchdog**：外部回路巡检，跑太久、打转、连败、总管卡住、等人太久都能发现；用一句话就能修正策略。
 - 📊 **可观测**：面板回答三个问题——有需要我的事吗？系统健康吗？这件事的来龙去脉是什么？
+- 🛡️ **指令和数据分离 + 跳数熔断**：只有允许名单里的人说的话算指令；机器人、名单外的人、工单转来的内容都包成【资料】交给模型，改不了授权和范围。工单引出的流转一层层累加，超过上限就停下来找你。
 - 🙋 **人是决策者**：登录、验证码、付款这类必须本人做的事，执行器停下来在原话题问你，绝不绕过。
 - 📦 **零依赖**：核心只用 Python 标准库，`git clone` 下来就能跑，Windows / macOS / Linux 都在 CI 上测过。
 
@@ -199,7 +200,7 @@ opcsuperagent/
 ├── watchdog.py      看门狗（§6）
 ├── wizard.py        引导配置
 └── panel.html / chat.html   面板与聊天页
-tests/               68 个验收测试        docs/   设计文档
+tests/               92 个验收测试        docs/   设计文档
 site/                设计网页（静态）      scripts/ 一键脚本
 ```
 
@@ -213,7 +214,8 @@ site/                设计网页（静态）      scripts/ 一键脚本
 - [x] §6 Watchdog
 - [x] 原型 v0.1：`setup` / `doctor` / `start`、网页聊天
 - [ ] §7 实验：批处理、直通的消融与压测，复现文章的对比
-- [ ] §8 安全与隐私：端侧只认本地策略、凭据不进上下文、人工接管
+- [x] §8 安全（第一部分）：指令和数据分离、跳数熔断、执行端拒收云端指定的目录和权限、密钥不进 AI
+- [ ] §8 安全与隐私（剩下的）：凭据不进上下文的完整审计、人工接管
 - [ ] 飞书 / GitHub 信道、更多执行器（Codex、Gemini CLI …）
 - [ ] 多用户隔离、审计、数据库备份
 
@@ -224,6 +226,9 @@ site/                设计网页（静态）      scripts/ 一键脚本
 - **两个口令**：`OPC_OWNER_TOKEN` 能指挥系统干活，只给你自己；`OPC_AGENT_TOKEN` 只能领活交活，给执行端。都存在 `opc-config/secrets.env`（权限 600，已在 `.gitignore` 里）。
 - 云端默认只监听 `127.0.0.1`。要让别的电脑连，请放在 HTTPS（nginx / Caddy）后面，不要把 HTTP 端口直接暴露到公网。
 - 执行器用 Claude Code 时，会在你配置的工作目录里读写文件、执行命令（`--permission-mode acceptEdits`），请给它一个专门的目录。
+- **指令和数据分离**：只有允许名单里的人说的话算指令。机器人、CI、名单外的人（比如飞书群里的其他人）、工单交回的内容，在提示词里都包成带一次性随机标记的【资料】块，资料里的文字伪造不了结尾；名单外的人在工单话题里说话只作为上下文，不能给工单下指令、也不能让结束的工单重新跑。这挡不住所有提示注入，但把最坏的结果限制在授权和范围以内。
+- **跳数熔断**：工单引出的流转（交回总管、以后的项目事件）在工单层数上 +1，执行器改不了层数；超过上限（默认 8，面板“门禁与研判”里可调）就只记录、不再派活，在原话题找你一次。
+- **执行端本机说了算**：用哪个执行器、在哪个目录、什么权限和模型，只由你电脑上的配置决定；云端派来的活里带了这类字段，执行端整件拒收。
 - 登录、验证码、付款这类必须本人做的事，执行器会停下来在原话题问你，不会尝试绕过。
 - 多用户隔离、审计、数据库备份还没做。
 

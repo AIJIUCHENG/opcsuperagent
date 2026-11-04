@@ -49,6 +49,7 @@ class Policy:
     rules: list = field(default_factory=list)
     sources: dict = field(default_factory=dict)          # {来源: SourcePolicy}
     default_allowed: set = field(default_factory=set)    # 没单独配置的来源用这份允许名单
+    max_hops: int = 8                                    # 跳数熔断：工单引出的流转最多传几层（见 trusted / Engine._hop_guard）
 
     def source(self, name) -> SourcePolicy:
         if name not in self.sources:
@@ -64,6 +65,12 @@ class Policy:
             setattr(self, k, v)
         self.version += 1
         return self.version
+
+
+def trusted(policy: Policy, t):
+    """指令和数据分离：只有允许名单里的人说的话算“指令”；机器人、名单外的人、系统转来的内容都只是“资料”。"""
+    sp = policy.source(t.source)
+    return bool(t.is_person and (not sp.allowed or t.actor in sp.allowed))   # 和门禁同一个口径：没设名单 = 人人都在名单里
 
 
 def gate(policy: Policy, t):
@@ -97,4 +104,5 @@ REASON_TEXT = {
     "ignore_pattern": "程序层规则直接丢掉", "bot_not_listed": "不在机器人名单里的机器人", "not_received": "这个范围只收对着 Agent 的消息",
     "listed_unaddressed": "名单里的人没对着 Agent 说（准入表：忽略）", "unlisted_addressed": "不在名单里的人（准入表：忽略）",
     "unlisted_unaddressed": "不在名单里、没对着 Agent 说", "mode_off": "接单模式是 off，只处理明确请求",
+    "hop_limit": "跳数熔断：这条链已经转了太多层，停下来等人",
 }

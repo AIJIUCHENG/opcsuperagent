@@ -50,16 +50,52 @@ def run_demo():
         return _demo["res"]
 
 
-def serve(port=8796, host="127.0.0.1"):
-    from . import panel
-    from .simulate import Simulation
-    sim = Simulation().start()
+_sim = {"lock": threading.Lock(), "sim": None}
 
+
+def sim_engine():
+    """模拟流量的引擎：第一次有人打开模拟面板时才启动。"""
+    with _sim["lock"]:
+        if _sim["sim"] is None:
+            from .simulate import Simulation
+            _sim["sim"] = Simulation().start()
+    return _sim["sim"].engine
+
+
+def handle(path, method="GET", raw=b""):
+    """设计网页的全部请求。path 不含前缀（云端挂在 /about/ 下，本地 site 命令挂在 / 下）。返回 (状态码, 类型, 内容)。"""
+    from . import panel
+    p, _, query = path.partition("?")
+    p = unquote(p)
+    if p.startswith("/panel/"):
+        return panel.handle(sim_engine, p[len("/panel"):] + ("?" + query if query else ""), method, raw)
+    if method == "POST" and p == "/api/demo":
+        return 200, JSON, run_demo()
+    if method != "GET":
+        return 405, JSON, {"error": "method not allowed"}
+    if p in ("/", "/index.html"):
+        with open(os.path.join(REPO, "site", "index.html"), "rb") as f:
+            return 200, "text/html; charset=utf-8", f.read()
+    if p == "/api/tree":
+        return 200, JSON, {"files": tree()}
+    if p.startswith("/repo/"):
+        rel = p[6:]
+        full = os.path.abspath(os.path.join(REPO, rel))
+        if visible(rel) and full.startswith(REPO + os.sep) and os.path.isfile(full):
+            with open(full, "rb") as f:
+                return 200, "text/plain; charset=utf-8", f.read()
+    return 404, JSON, {"error": "not found"}
+
+
+JSON = "application/json; charset=utf-8"
+
+
+def serve(port=8796, host="127.0.0.1"):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
 
-        def send(self, code, body, ctype="application/json; charset=utf-8"):
+        def send(self, code, ctype, body):
             if not isinstance(body, (bytes, str)):
                 body = json.dumps(body, ensure_ascii=False)
             body = body.encode("utf-8") if isinstance(body, str) else body
@@ -71,32 +107,12 @@ def serve(port=8796, host="127.0.0.1"):
             self.wfile.write(body)
 
         def route(self, method, raw=b""):
-            p = unquote(self.path.split("?", 1)[0])
-            if p.startswith("/panel/"):
-                return self._panel(p, method, raw)
-            if method == "POST" and p == "/api/demo":
-                return self.send(200, run_demo())
-            if method != "GET":
-                return self.send(405, {"error": "method not allowed"})
-            if p in ("/", "/index.html"):
-                with open(os.path.join(REPO, "site", "index.html"), "rb") as f:
-                    return self.send(200, f.read(), "text/html; charset=utf-8")
-            if p == "/panel":
-                self.send_response(301); self.send_header("Location", "/panel/"); self.end_headers(); return
-            if p == "/api/tree":
-                return self.send(200, {"files": tree()})
-            if p.startswith("/repo/"):
-                rel = p[6:]
-                full = os.path.abspath(os.path.join(REPO, rel))
-                if visible(rel) and full.startswith(REPO + os.sep) and os.path.isfile(full):
-                    with open(full, "rb") as f:
-                        return self.send(200, f.read(), "text/plain; charset=utf-8")
-            return self.send(404, {"error": "not found"})
-
-        def _panel(self, p, method, raw):
-            q = self.path.split("?", 1)
-            code, ctype, out = panel.handle(lambda: sim.engine, p[len("/panel"):] + ("?" + q[1] if len(q) > 1 else ""), method, raw)
-            return self.send(code, out, ctype)
+            path = self.path
+            if path.startswith("/about/"):              # 和云端一样的地址也能用
+                path = path[len("/about"):]
+            if path.split("?", 1)[0] in ("/panel", "/about"):
+                self.send_response(301); self.send_header("Location", path.split("?", 1)[0].rsplit("/", 1)[-1] + "/"); self.end_headers(); return
+            self.send(*handle(path, method, raw))
 
         def do_GET(self):
             self.route("GET")
@@ -105,6 +121,7 @@ def serve(port=8796, host="127.0.0.1"):
             n = int(self.headers.get("Content-Length") or 0)
             self.route("POST", self.rfile.read(n) if 0 < n < 2_000_000 else b"")
 
+    sim_engine()
     srv = ThreadingHTTPServer((host, port), H)
     srv.daemon_threads = True
     print(f"设计网页：http://{host}:{port}/   （在线面板 /panel/ 由模拟流量驱动，不调模型）", flush=True)

@@ -113,6 +113,30 @@ class Remote(unittest.TestCase):
         self.assertEqual(v["devices"][0]["done"], 1)
         ag.stopped.set()
 
+    def test_device_reintroduces_itself_after_cloud_restart(self):
+        """云端重启后（内存里的执行端名单清空了），执行端下一次认领时重新报执行器、并发、角色，面板上不会是空的。"""
+        ag = self.agent("JIUCHENG-pc").start()
+        self.assertEqual(self.hub.view()["devices"][0]["info"]["executor"], "MockExecutor")
+        fresh = Hub(token="t", lease=1.5)                             # 重启后的云端
+        ag.opener = lambda path, payload: agent_api(fresh, path, "POST", json.dumps(payload).encode(), "Bearer t")[1]
+        end = time.time() + 30
+        while time.time() < end and not (fresh.view()["devices"] and fresh.view()["devices"][0]["info"]):
+            time.sleep(0.1)
+        info = fresh.view()["devices"][0]["info"]
+        self.assertEqual((info["executor"], info["slots"], info["roles"]), ("MockExecutor", 1, ["worker", "router"]))
+        ag.stopped.set()
+
+    def test_old_device_without_rehello_still_gets_work(self):
+        """老版本执行端（不认“重新报信息”的信号、也没 hello 过）：只被问一次，之后照常领活。"""
+        call = lambda path, payload: agent_api(self.hub, path, "POST", json.dumps({"device": "old-pc", **payload}).encode(), "Bearer t")[1]
+        self.assertTrue(call("/claim", {"wait": 0})["hello"])
+        self.e.receive(self.ch.say("整理周报"))
+        end = time.time() + 10
+        job = None
+        while time.time() < end and not job:
+            job = call("/claim", {"roles": ["router", "worker"], "wait": 1}).get("job")
+        self.assertIsNotNone(job)
+
     def test_no_device_queues_then_runs(self):
         self.e.receive(self.ch.say("整理周报"))
         time.sleep(0.6)

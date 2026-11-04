@@ -10,7 +10,7 @@ An independent open-source implementation of DeepSeek's *Super-agent* architectu
 [![test](https://github.com/AIJIUCHENG/opcsuperagent/actions/workflows/test.yml/badge.svg)](https://github.com/AIJIUCHENG/opcsuperagent/actions/workflows/test.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/tests-68%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-92%20passing-brightgreen)](tests)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [简体中文](README.md) · **English**
@@ -38,6 +38,7 @@ opcsuperagent turns sessions into an implementation detail. You always face **on
 - 🔭 **Speculative execution** — work starts in the background and is delivered only if it turns out useful.
 - 💾 **Storage/compute separation, BYOM** — the cloud side keeps state; executors run on your own machine with your own model account. No public IP needed; credentials and code stay local.
 - 🐕 **Watchdog** — an external loop that nudges → restarts → escalates to you, adjustable with one sentence.
+- 🛡️ **Instruction/data separation + hop limit** — only people on your allow-list give instructions; text from bots, outsiders and ticket hand-backs is wrapped as tagged *data* the model can't take orders from. Chains a ticket triggers count hops and stop at a limit (default 8) to ask you.
 - 🙋 **Humans decide** — logins, CAPTCHAs and payments are always handed back to you, never bypassed.
 - 📦 **Zero dependencies** — standard library only, tested on Windows / macOS / Linux.
 

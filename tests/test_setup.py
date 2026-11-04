@@ -6,6 +6,7 @@ import socket
 import tempfile
 import time
 import unittest
+import urllib.error
 import urllib.request
 from contextlib import redirect_stdout
 
@@ -109,6 +110,35 @@ class FromZero(unittest.TestCase):
         ag.stopped.set()
         srv.shutdown()
         e.close()
+
+    def test_about_public_panel_private(self):
+        """云端带“说明”（设计网页 + 模拟面板）：不要口令、没有真实数据；真实面板和聊天仍然要口令；挂在 /opc/ 下跳转也对。"""
+        d = tempfile.mkdtemp()
+        cdir = os.path.join(d, "opc-config")
+        port = free_port()
+        quiet(run, cdir, answers=["tester", "1", str(port), os.path.join(d, "data"), "2", "2", d, "1", "pc", "2", "", "n", "y"])
+        (srv, e), _ = quiet(serve, Config(cdir), block=False)
+        base = f"http://127.0.0.1:{port}"
+        get = lambda path, **h: urllib.request.urlopen(urllib.request.Request(base + path, headers=h), timeout=10)
+        try:
+            self.assertIn("双层架构", get("/about/").read().decode("utf-8"))
+            files = json.loads(get("/about/api/tree").read())["files"]
+            self.assertIn("README.md", files)
+            self.assertFalse(any(f.startswith("opc-config") for f in files))            # 本机配置和口令不会被看到
+            self.assertIn("needs", json.loads(get("/about/panel/api/overview").read()))  # 模拟面板，不要口令
+            for path in ("/panel/api/overview", "/chat/messages"):                       # 真实数据要口令
+                with self.assertRaises(urllib.error.HTTPError) as cm:
+                    get(path)
+                self.assertEqual(cm.exception.code, 401)
+            class NoRedirect(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, *a, **k):
+                    return None
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.build_opener(NoRedirect).open(base + "/about", timeout=5)
+            self.assertEqual(cm.exception.headers["Location"], "about/")                 # 相对地址：/opc/about → /opc/about/
+        finally:
+            srv.shutdown()
+            e.close()
 
 
 if __name__ == "__main__":

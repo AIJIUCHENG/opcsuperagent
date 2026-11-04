@@ -33,6 +33,7 @@ class Trigger:
     is_person: bool = True      # 人还是机器人 / CI
     ref: str = ""               # 这条消息在来源里的引用（回复它时用）
     scope: str = "dm"           # 接收范围（准入表的行）：dm 私聊、chat:群名、repo:… 由来源决定
+    hops: int = 0               # 跳数：外面进来的是 0；工单引出的（交回、以后的项目事件）在工单层数上 +1，执行器改不了
     id: int = field(default_factory=lambda: nid("trigger"))
     at: float = field(default_factory=time.time)
 
@@ -62,6 +63,7 @@ class Mandate:
     policy_version: int = 1
     rules: tuple = ()           # 推断时命中的规则 id
     speculative: bool = False   # 投机执行：后台先做，有价值才交付，否则安静丢弃（文章 §3.4）
+    hops: int = 0               # 这个工单在第几层：等于引出它的消息的跳数
 
 
 @dataclass

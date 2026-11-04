@@ -111,8 +111,28 @@ python -m opcsuperagent start
 | 换口令 | `token --new`，然后重启云端，执行端改成新的 `OPC_AGENT_TOKEN` |
 | 端口被占用 | `setup --all` 换端口，或者改 `config.json` 的 `server.port` |
 
-## 6. 还没做的接口
+## 6. 在面板上配置（AI 引导）
 
-- 飞书、GitHub 信道：信道接口已经定好（`channels/base.py`：`reply()` 发消息；来源把收到的消息翻译成 `Trigger`），配置里先留了位置。
+面板“全景”里点任意环节，打开配置侧栏：这一步现在怎么样（实时诊断）、能改哪些设置、最近的改动，以及“问 AI”。
+
+- AI 是你电脑上的执行端（总管角色：轻量模型、禁用执行类工具），执行端不在线时表单照样能用。
+- AI 只能提“改动单”，你点“确认应用”才生效；它只能提这一步可改的字段，类型和范围都会校验。
+- 密钥（飞书 App Secret、Verification Token）只能你自己在表单里填：不进 AI 的提示词、不进日志、不回显。
+- 运行时改的设置存在数据目录：`settings.json` 和 `secrets.json`（权限 600），重启后接着生效，优先于环境变量。
+- 现在能改：信道（飞书）、门禁与研判（接单模式、允许名单、规则）、看门狗。其他环节先讲解和诊断。
+
+### 飞书
+
+用事件回调接入（只用标准库）。凭据可以放环境变量 `FEISHU_APP_ID`、`FEISHU_APP_SECRET`、`FEISHU_VERIFICATION_TOKEN`、`FEISHU_OWNER_OPEN_ID`，也可以在面板里填。飞书开发者后台：
+
+1. 事件与回调 → 订阅方式“将事件发送至开发者服务器”，请求地址 `https://你的域名/feishu/event`（挂在 `/opc/` 下就是 `https://你的域名/opc/feishu/event`）。
+2. 加密策略：Encrypt Key 留空，Verification Token 填到面板。
+3. 添加事件 `im.message.receive_v1`；权限开通 `im:message.p2p_msg`、`im:message.group_at_msg`、`im:message:send_as_bot`；打开机器人能力，发布新版本。
+
+私聊机器人、群里 @机器人 算对着 Agent 说；回复链的根消息就是话题；`FEISHU_OWNER_OPEN_ID` 这个人就是你，其他人记作“飞书:open_id 后 8 位”，要在“门禁与研判”里加进允许名单才能派活。
+
+## 7. 还没做的接口
+
+- GitHub 信道：信道接口已经定好（`channels/base.py`：`reply()` 发消息；来源把收到的消息翻译成 `Trigger`），配置里先留了位置。
 - Claude Code 跑着时直接收补充：现在补充留到下一轮，用 `--resume` 续上原会话。
 - 多用户 / 团队隔离、审计、备份：路线图第 12 步。

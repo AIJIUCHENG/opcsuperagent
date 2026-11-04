@@ -16,6 +16,20 @@ import urllib.error
 import urllib.request
 
 POLL = 2.0        # 跑的过程中多久问一次云端（补充 / 叫停），也是心跳
+JOB_FIELDS = {"job", "prompt", "session", "role", "attempt"}      # 执行端只用这几项；别的字段一概不用
+CONTROL_FIELDS = {"cwd", "dir", "workdir", "executor", "agent", "model", "access", "permission", "permissions",
+                  "permission_mode", "tools", "allowed_tools", "add_dir", "add_dirs", "env", "command", "args"}
+
+
+def refuse_reason(job, roles):
+    """本机说了算：用哪个执行器、在哪个目录、什么权限、什么模型，只由这台电脑的配置决定。
+    活里带了这类字段（或者要的角色本机没开），整件拒收，不挑着执行。不认识的其他字段不拒收，但也不用（新旧版本能互通）。"""
+    bad = sorted(set(job) & CONTROL_FIELDS)
+    if bad:
+        return "云端不能指定 " + "、".join(bad) + "：这些只由执行端本机的配置决定"
+    if job.get("role", "worker") not in roles:
+        return f"这台执行端没开 {job.get('role')} 角色"
+    return ""
 
 
 class Agent:
@@ -41,9 +55,18 @@ class Agent:
 
     def work_JIUCHENG(self, wait=20):
         """认领一个 Job 并做完。没有活就返回 False。"""
-        job = self.call("/claim", {"roles": list(self.roles), "wait": wait}).get("job")
+        r = self.call("/claim", {"roles": list(self.roles), "wait": wait})
+        if r.get("hello"):                          # 云端重启后不认识我了：重新报一次执行器、并发、角色
+            self.hello()
+        job = r.get("job")
         if not job:
             return False
+        why = refuse_reason(job, self.roles)
+        if why:                                     # 拒收：交回一个错误结果，云端照常记录、看门狗照常处理
+            self.stats["refused"] = self.stats.get("refused", 0) + 1
+            print(time.strftime("%Y-%m-%d %H:%M:%S"), "daemon: 拒收", job.get("job"), why, flush=True)
+            self.call("/done", {"job": job.get("job"), "result": {"text": "", "session": None, "error": "执行端拒收：" + why, "limited": False}})
+            return True
         self.stats["jobs"] += 1
         run = self.executor.start(job["prompt"], job.get("session"), job.get("role", "worker"))
         while not run.done.wait(self.poll_every):
@@ -74,7 +97,7 @@ class Agent:
                 self.work_JIUCHENG()
             except Exception as ex:                 # 云端暂时连不上：等一会儿再试
                 self.stats["errors"] += 1
-                print("daemon:", type(ex).__name__, str(ex)[:200], flush=True)
+                print(time.strftime("%Y-%m-%d %H:%M:%S"), "daemon:", type(ex).__name__, str(ex)[:200], flush=True)
                 self.stopped.wait(5)
 
     def start(self):

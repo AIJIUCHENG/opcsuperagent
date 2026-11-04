@@ -94,7 +94,8 @@ class MockExecutor(Executor):
             return Result(json.dumps({"report": "blocked", "summary": "缺少数据源的访问权限，试过重新读取"}, ensure_ascii=False), sid)
         if r < self.chance.get("blocked", 0) + self.chance.get("failed", 0):
             return Result(json.dumps({"report": "failed", "summary": "脚本运行报错，已附日志"}, ensure_ascii=False), sid)
-        lines = [x for x in prompt.splitlines() if x.startswith("- 人：")]
+        lines = [re.sub(r"【/?资料[^】]*】", "", x).replace("- 资料：", "- 人：", 1)          # 资料（机器人 / 名单外引出这件事的消息）也要读，只是不当指令
+                 for x in prompt.splitlines() if x.startswith("- 人：") or x.startswith("- 资料：")]
         said = [x.split("：", 2)[-1] for x in lines]
         extra = {}
         follow = re.findall(r"关注话题 (\S+)", " ".join(said))

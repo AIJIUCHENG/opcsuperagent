@@ -44,7 +44,7 @@ footer{padding:36px 0 60px;color:var(--mut);font-size:13px;border-top:1px solid 
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>opcsuperagent</b><a href="#why">为什么</a><a href="#arch">双层架构</a><a href="#concepts">领域概念</a><a href="#flow">场景</a><a href="#demo">在线演示</a><a href="#panel">面板</a><a href="#ch3">第 3 章</a><a href="#ch4">第 4 章</a><a href="#ch5">第 5 章</a><a href="#ch6">第 6 章</a><a href="#exec">执行与汇报</a><a href="#compare">与原型对照</a><a href="#road">路线图</a><a href="#code">代码</a></div></nav>
+<nav><div class="wrap"><b>opcsuperagent</b><a href="../panel/" class="live" hidden style="color:var(--acc);font-weight:600;border:1px solid var(--acc);border-radius:99px;padding:2px 10px">实时面板</a><a href="#why">为什么</a><a href="#arch">双层架构</a><a href="#concepts">领域概念</a><a href="#flow">场景</a><a href="#demo">在线演示</a><a href="#panel">面板</a><a href="#ch3">第 3 章</a><a href="#ch4">第 4 章</a><a href="#ch5">第 5 章</a><a href="#ch6">第 6 章</a><a href="#exec">执行与汇报</a><a href="#compare">与原型对照</a><a href="#road">路线图</a><a href="#code">代码</a></div></nav>
 
 <div class="wrap">
 <header>
@@ -158,7 +158,8 @@ footer{padding:36px 0 60px;color:var(--mut);font-size:13px;border-top:1px solid 
     <div class="card"><h3>数字等于列表长度</h3><p>每条消息按最后的去向只算一次：直达工单、门禁过滤、等待评估、五种评估决定。各项之和就是消息总数，测试里逐条核对。</p></div>
     <div class="card"><h3>默认安静</h3><p>系统问题只放需要人处理的：总管连续出错、执行器频繁出错、工单等槽位超过 2 分钟。短暂排队不报。</p></div>
   </div>
-  <p style="margin-top:16px"><a href="panel/" target="_blank"><button>打开在线面板</button></a> <span style="color:var(--mut);font-size:13px;margin-left:8px">由模拟流量驱动（Mock 执行器，不调用模型）：请求、补充、问进度、致谢、路人、要登录、卡住、叫停都会随机出现。可以在上面回答或停止工单。</span></p>
+  <div class="live card" hidden style="margin-top:16px;border-left:4px solid var(--acc)"><h3>看真实运行：系统现在在做什么、为什么这么做</h3><p>真实面板展示的是这台部署正在跑的数据：每条消息的去向、总管每一轮的决定和理由、门禁挡掉了什么、每个工单的来龙去脉（派工、跑着时送进去的补充、汇报、看门狗出手）、执行端是否在线。每张卡片右上角的“原理”会跳回这页对应的章节。真实面板要口令（OPC_OWNER_TOKEN）。</p><p><a href="../panel/" target="_blank"><button>打开真实面板</button></a></p></div>
+  <p style="margin-top:16px"><a href="panel/" target="_blank"><button>打开模拟面板</button></a> <span style="color:var(--mut);font-size:13px;margin-left:8px">由模拟流量驱动（Mock 执行器，不调用模型）：请求、补充、问进度、致谢、路人、要登录、卡住、叫停都会随机出现。可以在上面回答或停止工单。</span></p>
   <p style="font-size:13.5px;color:var(--mut)">设计文档：<a href="repo/docs/03-board-metrics.md" style="color:var(--acc)">docs/03-board-metrics.md</a></p>
 </section>
 
@@ -267,6 +268,7 @@ footer{padding:36px 0 60px;color:var(--mut);font-size:13px;border-top:1px solid 
 
 <script>
 const base=location.pathname.replace(/[^/]*$/,'');
+if(/\/about\/$/.test(base))document.querySelectorAll('.live').forEach(x=>x.hidden=false);   // 部署在云端（/about/）时才有真实面板和聊天
 fetch(base+'api/tree').then(r=>r.json()).then(d=>{
   const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const shown=new Set(),out=[];

@@ -109,7 +109,8 @@ def overview(e, hours=24):
                      "speculative": {"started": sum(1 for k in created if k.mandate.speculative),
                                      "delivered": sum(1 for k in ended if k.mandate.speculative and k.ended["outcome"] == "completed"),
                                      "discarded": sum(1 for k in ended if k.ended["outcome"] == "discarded")},
-                     "handback": e.stats["handback"], "follow": e.stats["follow"]}
+                     "handback": e.stats["handback"], "follow": e.stats["follow"],
+                     "max_hops": e.policy.max_hops, "hop_limit": e.stats.get("hop_limit", 0)}
         # 执行端（§5）：执行器在远程时，看在线的执行端和排队的活
         hub = getattr(e.worker_exec, "hub", None)
         remote = hub.view() if hub else None
