@@ -150,7 +150,8 @@ def cmd_test(a):
     if not os.path.isdir(os.path.join(here, "tests")):
         print("测试在源码仓库里：git clone 之后在仓库目录运行 python -m opcsuperagent test")
         return 1
-    suite = unittest.defaultTestLoader.discover(os.path.join(here, "tests"), top_level_dir=here)
+    sys.path.insert(0, here)
+    suite = unittest.defaultTestLoader.discover(os.path.join(here, "tests"))
     return 0 if unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful() else 1
 
 
