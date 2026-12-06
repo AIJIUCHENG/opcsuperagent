@@ -156,11 +156,12 @@ class Helper(unittest.TestCase):
                 req("call", {"op": "disk"})
             self.assertEqual(cm.exception.code, 400)
             r = req("job", {"op": "disk"})
+            job = r["job"]                                                  # 轮询结果里不带 job 号，先记下来
             for _ in range(60):
                 if r.get("done"):
                     break
                 time.sleep(0.5)
-                r = req("job/" + r["job"])
+                r = req("job/" + job)
             self.assertGreater(r["result"]["disk"]["total"], 0)
             self.assertTrue(req("job", {"op": "disk"})["cached_at"])            # 第二次走缓存
             self.assertEqual(req("download?path=" + urllib.request.quote(self.j("opt/app/logs/old.log"))), b"line\n" * 100)
