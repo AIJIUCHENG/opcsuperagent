@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HELPER = os.path.join(HERE, "..", "scripts", "opc_maint.py")
 
 
-@unittest.skipUnless(os.name == "posix", "维护助手只在 Linux 服务器上用")
+@unittest.skipUnless(sys.platform.startswith("linux"), "维护助手只在 Linux 服务器上用（用 GNU du）")
 class Helper(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()

@@ -154,6 +154,8 @@ def run(t, inputs, folder=""):
                 out, ok = f"HTTP {ex.code}：" + ex.read(4000).decode("utf-8", "replace"), False
         else:
             env = {"PATH": os.environ.get("PATH", ""), "LANG": "C.UTF-8", "PYTHONIOENCODING": "utf-8",
+                   # Windows 上没有 SYSTEMROOT 等，子进程（如 Python 3.10）连随机数都初始化不了；这几个不是口令
+                   **{k: os.environ[k] for k in ("SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "TEMP", "TMP") if k in os.environ},
                    **{k: v for k, v in os.environ.items() if k.startswith("OPC_TOOL_")}}    # 中台自己的口令不给工具
             p = subprocess.run(_fill(c["command"], inputs), cwd=folder or None, capture_output=True, timeout=t["timeout"], env=env)
             out = p.stdout.decode("utf-8", "replace") + (("\n[stderr] " + p.stderr.decode("utf-8", "replace")[-2000:]) if p.returncode else "")
