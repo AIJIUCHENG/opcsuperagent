@@ -18,25 +18,38 @@ from urllib.parse import parse_qs, urlparse
 
 from . import panel, site
 from .guide import Guide
+from .maint import Maint
+from .channels.event import EventChannel
 from .channels.web import WebChannel
 from .engine import Engine
 from .executors.mock import MockExecutor
 from .remote import Hub, RemoteExecutor, agent_api
 from .policy import Rule, SourcePolicy
 from .store import Store
+from .toolbox import TOOLBOX_REQUEST, Toolbox
 from .watchdog import Watchdog
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def build(data_dir, agent_token, owner="me", router="remote", max_workers=3, lease=30, policy=None, watchdog=None, public_url=""):
-    """policy：配置文件里的 {accept_mode, allowed, rules}；配置改了才覆盖数据库里的策略（面板上临时改的模式不会被启动冲掉）。"""
+def build(data_dir, agent_token, owner="me", router="remote", max_workers=3, lease=30, policy=None, watchdog=None, public_url="",
+          events=None, tools_dir=None):
+    """policy：配置文件里的 {accept_mode, allowed, rules}；配置改了才覆盖数据库里的策略（面板上临时改的模式不会被启动冲掉）。
+    events：登记的事件来源 {来源: {label, request}}，每次启动按配置来（POST /event 进来）。
+    tools_dir：工具箱目录（一个工具一个文件夹）；自检结果变了，作为来源 toolbox 的事件进来。"""
     os.makedirs(data_dir, exist_ok=True)
     store = Store(os.path.join(data_dir, "opcsuperagent.db"))
     hub = Hub(agent_token, lease)
     ch = WebChannel(store, owner)
+    url = public_url.rstrip("/")
+    tb = Toolbox(tools_dir, store, on_change=lambda text: (t := ev.receive("toolbox", text)) and e.receive(t))
+    events = dict(events or {})
+    if tools_dir and os.path.isdir(tools_dir):           # 配了工具箱目录：自检结果作为事件进来（之后面板“重新读取”加的工具也算）
+        events.setdefault("toolbox", {"label": "工具箱", "request": TOOLBOX_REQUEST})
+    ev = EventChannel(ch, events, lambda text: (f := getattr(getattr(e, "guide", None), "feishu", None)) and f.notify_owner(
+        text + (f"\n（详情、回复：{url}/）" if url else "")))
     rex = MockExecutor(think_seconds=0.5) if router == "mock" else RemoteExecutor(hub)
-    e = Engine(ch, rex, RemoteExecutor(hub), allowed={owner}, max_workers=max_workers,
+    e = Engine([ch, ev] if ev.sources else ch, rex, RemoteExecutor(hub), allowed={owner}, max_workers=max_workers,
                executor_name="remote", spill_dir=os.path.join(data_dir, "spill"), store=store)
     if policy is not None and store.get("policy_from_config") != policy:
         with e.lock:
@@ -47,6 +60,10 @@ def build(data_dir, agent_token, owner="me", router="remote", max_workers=3, lea
                        for r in policy.get("rules") or []]
             P.changed(accept_mode=policy.get("accept_mode", P.accept_mode))
         store.write(kv=[("policy_from_config", policy)])
+    with e.lock:
+        e.policy.sources["event"] = SourcePolicy(standing={n: v.get("request", "") for n, v in ev.sources.items()})
+    e.events, e.toolbox = ev, tb
+    e.maint = Maint()                                           # 维护系统：服务器文件和数据（经 root 维护助手）
     w = Watchdog(e)
     if watchdog and store.get("watchdog_from_config") != watchdog:   # 同理：配置改了才覆盖（聊天里一句话改的设置保留）
         w.s.update(watchdog)
@@ -60,14 +77,17 @@ def build_from_config(cfg):
     s = cfg.data["server"]
     return build(cfg.data_dir(), cfg.secrets["OPC_AGENT_TOKEN"], cfg.owner(), s["router"], int(s["max_workers"]),
                  policy={"accept_mode": cfg.data["policy"]["accept_mode"], "allowed": cfg.allowed(), "rules": cfg.data["policy"]["rules"]},
-                 watchdog=cfg.data["watchdog"], public_url=cfg.server_url())
+                 watchdog=cfg.data["watchdog"], public_url=cfg.server_url(), events=cfg.data["events"]["sources"],
+                 tools_dir=cfg.tools_dir())
 
 
 def serve(cfg, block=True):
     """按配置启动云端服务。block=False 时返回 (server, engine)。"""
     e, ch, hub = build_from_config(cfg)
+    e.toolbox.start()                                   # 工具自检：按每个工具写的频率拿样本试
     s = cfg.data["server"]
-    srv = ThreadingHTTPServer((s["host"], int(s["port"])), make_handler(e, ch, hub, cfg.secrets["OPC_OWNER_TOKEN"], cfg.owner()))
+    srv = ThreadingHTTPServer((s["host"], int(s["port"])), make_handler(e, ch, hub, cfg.secrets["OPC_OWNER_TOKEN"], cfg.owner(),
+                                                                       cfg.secrets.get("OPC_EVENT_TOKEN", "")))
     srv.daemon_threads = True
     print(f"云端服务：{cfg.server_url()}/  聊天 · /panel/ 面板 · /agent/ 执行端接口 · 数据 {cfg.data_dir()}", flush=True)
     if not block:
@@ -79,7 +99,7 @@ def serve(cfg, block=True):
         e.close()
 
 
-def make_handler(e, ch, hub, owner_token, owner="JIUCHENG"):
+def make_handler(e, ch, hub, owner_token, owner="JIUCHENG", event_token=""):
     def authed(h):
         return bool(owner_token) and hmac.compare_digest(h.headers.get("Authorization", ""), "Bearer " + owner_token)
 
@@ -109,6 +129,31 @@ def make_handler(e, ch, hub, owner_token, owner="JIUCHENG"):
             if p == "/feishu/event" and method == "POST":      # 飞书事件回调：不要口令，用 Verification Token 校验
                 f = getattr(e, "guide", None) and e.guide.feishu
                 return self.js(*(f.handle_event(raw) if f else (404, {"error": "飞书信道没启用"})))
+            if p == "/event" and method == "POST":              # 事件入口：项目、脚本发事件，用事件口令（不是你的口令）
+                ev = getattr(e, "events", None)
+                if not (ev and ev.sources and event_token):
+                    return self.js(404, {"error": "事件入口没开：在配置里登记 events.sources，并设置 OPC_EVENT_TOKEN"})
+                if not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + event_token):
+                    return self.js(401, {"error": "事件口令不对"})
+                try:
+                    b = json.loads(raw or b"{}")
+                except ValueError:
+                    return self.js(400, {"error": "body 不是 JSON"})
+                text = str(b.get("text", "")).strip()[:4000]
+                if not text:
+                    return self.js(400, {"error": "空事件"})
+                t = ev.receive(str(b.get("source", "")), text)
+                if not t:
+                    return self.js(403, {"error": "这个来源没登记：先写进配置的 events.sources"})
+                return self.js(200, {"ok": True, "result": e.receive(t), "thread": t.thread})
+            if p.startswith("/agent/tools") and method == "POST":   # 工具网关：执行端口令；只能调登记过的工具
+                if not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + hub.token):
+                    return self.js(401, {"error": "执行端口令不对"})
+                try:
+                    b = json.loads(raw or b"{}")
+                except ValueError:
+                    return self.js(400, {"error": "body 不是 JSON"})
+                return self.js(*tools_api(e, p[len("/agent/tools"):].strip("/"), b))
             if p.startswith("/agent/"):
                 code, obj = agent_api(hub, p[len("/agent"):], method, raw, self.headers.get("Authorization", ""))
                 return self.js(code, obj)
@@ -126,6 +171,30 @@ def make_handler(e, ch, hub, owner_token, owner="JIUCHENG"):
                 return self.out(*panel.handle(lambda: e, "/", "GET"))
             if not authed(self):
                 return self.js(401, {"error": "需要口令"})
+            if p.startswith("/panel/api/tools"):
+                rest = p[len("/panel/api/tools"):].strip("/")
+                if method == "GET" and not rest:
+                    return self.js(200, e.toolbox.view())
+                if method == "POST" and rest == "reload":
+                    e.toolbox.load()
+                    return self.js(200, e.toolbox.view())
+                if method == "POST" and rest.endswith("/check"):
+                    return self.js(200, e.toolbox.check(rest[:-len("/check")], notify=False))
+                return self.js(404, {"error": "not found"})
+            if p.startswith("/panel/api/maint/") and getattr(e, "maint", None):
+                code, obj = e.maint.api(p[len("/panel/api/maint/"):], method, raw, parse_qs(u.query), owner)
+                if "__raw__" in obj:                        # 下载：原样给文件
+                    from urllib.parse import quote
+                    data = obj["__raw__"]
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(obj["name"] or "file"))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+                return self.js(code, obj)
             if p.startswith("/panel/api/guide/") and getattr(e, "guide", None):
                 return self.js(*guide_api(e.guide, p[len("/panel/api/guide/"):], method, raw))
             if p.startswith("/panel/"):
@@ -150,6 +219,22 @@ def make_handler(e, ch, hub, owner_token, owner="JIUCHENG"):
             self.route("POST")
 
     return H
+
+
+def tools_api(e, name, b):
+    """执行端调工具。会改东西的工具只给“名单里的人明确派的、正在跑的工单”用（看工单的授权，不信执行端自己说）。"""
+    from urllib.parse import unquote
+    name = unquote(name)
+    if not name:
+        return 200, {"tools": e.toolbox.prompt_lines()}
+    k = e.tickets.get(int(b.get("ticket") or 0)) if str(b.get("ticket") or "0").isdigit() else None
+    with e.lock:
+        running = bool(k and k.id in e.running)
+        sp = e.policy.source(k.channel) if k else None
+        by_person = bool(k and k.mandate.strength == "explicit" and k.mandate.requester not in sp.standing
+                         and (not sp.allowed or k.mandate.requester in sp.allowed))
+    res = e.toolbox.call(name, b.get("inputs") or {}, by=f"工单 #{k.id}" if k else "执行端", may_write=running and by_person)
+    return 200, res
 
 
 def guide_api(g, rest, method, raw):

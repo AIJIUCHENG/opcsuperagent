@@ -14,3 +14,22 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+
+# 统一接口程序（130MB，从 GitHub QuantumNous/new-api 发布页下载，不进仓库）
+portal/newapi/new-api
+newapi-deploy-log.txt
+portal/newapi/channels.local.json
+
+# 只留本机：服务器运维资料、门户、盘点结果、待删文件、同步盘临时文件
+_to_delete/
+portal/
+*.txt
+!requirements*.txt
+docs/10-agent-tokens.md
+服务器登录.bat
+盘点服务器.bat
+盘点工具接口.bat
+部署门户.bat
+部署统一接口.bat
+*.baiduyun.uploading.cfg
+*.bak-*

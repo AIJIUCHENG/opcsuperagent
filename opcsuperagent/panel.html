@@ -77,7 +77,7 @@ dialog{border:0;padding:0;border-radius:14px;width:min(760px,96vw);max-height:90
 <body>
 <div class="wrap">
 <header><h1>opcsuperagent · 面板</h1><span class="tag" id="simtag" hidden>模拟数据</span><span class="mut small" id="upd"></span><span class="mut small" id="ro"></span><span class="links" id="links"></span></header>
-<div class="tabs" id="tabs"><button data-t="pv" class="on">全景</button><button data-t="pl">环节</button><button data-t="ov">概览</button><button data-t="tk">工单</button><button data-t="th">话题</button><button data-t="ev">评估</button></div>
+<div class="tabs" id="tabs"><button data-t="pv" class="on">全景</button><button data-t="pl">环节</button><button data-t="ov">概览</button><button data-t="tk">工单</button><button data-t="th">话题</button><button data-t="ev">评估</button><button data-t="tb">工具箱</button><button data-t="mt">维护</button></div>
 <div id="view"></div>
 </div>
 <dialog id="dlg"><div class="dh"><b id="dt"></b><span id="ds"></span><button class="x" onclick="dlg.close()">×</button></div><div class="db" id="dbody"></div></dialog>
@@ -93,10 +93,10 @@ const SIM=/\/about\/panel\/$/.test(base),ABOUT=SIM?base+'../':base+'../about/',O
 const why=(a,t)=>ONPATH?`<a class=why href="${ABOUT}#${a}" target=_blank title="${t||'看这一块的设计原理'}">原理 ↗</a>`:'';
 if(ONPATH){$('#links').innerHTML=SIM?`<a href="${ABOUT}">← 回到说明</a><a href="${ABOUT}../panel/">真实面板</a>`:`<a href="${base}../">聊天</a><a href="${ABOUT}" target=_blank>说明</a>`}
 if(SIM){$('#simtag').hidden=false;document.title='opcsuperagent · 模拟面板'}
-let tab='pv',sub={tk:'open',th:'active',ev:'',ov:'',pv:'',pl:''},timer;
+let tab='pv',sub={tk:'open',th:'active',ev:'',ov:'',pv:'',pl:'',mt:'disk'},timer;
 const stCls=s=>s.startsWith('person')?'person':s.startsWith('working')?'working':s=='ended'?'ended':'';
-document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));load()};
-async function load(force){clearTimeout(timer);const ae=document.activeElement;if(!force&&ae&&ae.tagName=='INPUT'&&ae.value&&$('#view').contains(ae)){timer=setTimeout(load,3000);return}try{await ({pv:pvView,pl:plView,ov:ovView,tk:tkView,th:thView,ev:evView})[tab]();$('#upd').textContent='更新于 '+new Date().toLocaleTimeString()}catch(e){$('#upd').textContent='读取失败'}timer=setTimeout(load,3000)}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;MT.shown=false;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));load()};
+async function load(force){clearTimeout(timer);if(tab=='mt'&&!force&&MT.shown){timer=setTimeout(load,3000);return}const ae=document.activeElement;if(!force&&ae&&ae.tagName=='INPUT'&&ae.value&&$('#view').contains(ae)){timer=setTimeout(load,3000);return}try{await ({pv:pvView,pl:plView,ov:ovView,tk:tkView,th:thView,ev:evView,tb:tbView,mt:mtView})[tab]();$('#upd').textContent='更新于 '+new Date().toLocaleTimeString()}catch(e){$('#upd').textContent='读取失败'}timer=setTimeout(load,3000)}
 
 async function ovView(){const o=await get('api/overview');const F=o.flow,FT=o.flow_text;
  const needs=o.needs.length?o.needs.map(n=>`<div class="card need"><div class=t><b>工单 #${n.id}「${esc(n.title)}」</b> <span class="st person">${esc(n.stage_text)}</span> <span class="mut small">${ago(n.created)}开的 · ${esc(n.requester)} 请求</span>
@@ -276,7 +276,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='cin'&&!
 
 // ---- 全景（可视化）：来源 → 门禁 → 总管 → 工单 → 执行端，结果沿虚线回到原话题；外圈是看门狗。线在流动 = 最近 5 分钟有东西走过
 const VSC={ok:'#1a7f37',warn:'#b25e00',bad:'#c62828',idle:'#c9c4b8',na:'#c9c4b8',plan:'#c9c4b8'};
-const SRCN={web:'网页聊天',feishu:'飞书',console:'终端',github:'GitHub'};
+const SRCN={web:'网页聊天',feishu:'飞书',event:'项目事件',console:'终端',github:'GitHub'};
 const cut=(s,n)=>{s=String(s??'');return s.length>n?s.slice(0,n-1)+'…':s};
 function vbox(x,y,w,h,title,sub,st,attr,fill){const c=VSC[st]||VSC.idle;
  return `<g ${attr}><rect class=bx x=${x} y=${y} width=${w} height=${h} rx=10 fill="${fill||'#fff'}" stroke="var(--line)" stroke-width=1 ${st=='plan'?'stroke-dasharray="4 3"':''}/>
@@ -348,6 +348,22 @@ async function thView(){const rows=await get('api/threads?which='+sub.th);
  ${rows.length?`<table><tr><th>话题</th><th>第一条消息</th><th>消息</th><th>订阅的工单</th><th>最近的决定</th><th>最近</th></tr>${rows.map(r=>`<tr class=click data-thread="${esc(r.key)}"><td><code>${esc(r.key)}</code>${r.evaluating||r.queued?' <span class="st working">评估中</span>':''}</td><td>${esc(r.first)}</td><td>${r.triggers}</td><td>${r.subscribers.map(i=>'#'+i).join(' ')||'—'}</td><td>${r.last_decision?esc((OT[r.last_decision.outcome]||r.last_decision.outcome)):''}</td><td class="mut small">${ago(r.last)}</td></tr>`).join('')}</table>`:'<div class="card mut">没有</div>'}`}
 const WA={nudge:'提醒汇报',nudge_skipped:'该提醒（执行器不支持）',restart:'中断重派',escalate:'找你',remind:'再提醒你',abort_round:'总管这轮重来',error:'看门狗出错'};
 const OT={accept:'开工单',attach:'交给已有工单',answer:'直接回答',stop:'停工单',ignore:'忽略'};
+// ---- 工具箱：执行器能用的工具（一个工具一个文件夹）。“能用”= 拿样本真试过；“试一下”现在就试
+async function tbView(){const d=await get('api/tools'),T=d.tools||[],E=Object.entries(d.errors||{});
+ const st=x=>x.ok===true?'<span class="st" style="background:#eef7f0;color:var(--ok)">能用</span>':x.ok===false?'<span class="st person">不能用</span>':'<span class="st">还没试过</span>';
+ $('#view').innerHTML=`<h2>工具箱 <span class=q>${T.length} 个工具 · 目录 <code>${esc(d.dir||'没配')}</code></span> <button class=b id=tbre>重新读取</button></h2>
+ <p class="mut small">执行器干活时可以经中台调用这些工具。自检按每个工具写的频率拿样本试跑，能用 ↔ 不能用变了会发事件告诉你。会改东西的工具只给你明确派的工单用。</p>
+ ${E.length?`<div class="card"><h3>格式不对、没登记上的</h3>${E.map(([n,m])=>`<div><code>${esc(n)}</code>：${esc(m)}</div>`).join('')}</div>`:''}
+ ${T.length?`<table><tr><th>工具</th><th>什么时候用</th><th>参数</th><th>自检</th><th>最近调用</th><th></th></tr>${T.map(t=>{const s=t.state||{},c=s.last_call;
+  return `<tr><td><b>${esc(t.title)}</b> <code class=small>${esc(t.name)}</code>${t.writes?' <span class="tag">会改东西</span>':''}<div class="mut small">${esc(t.desc)}</div>${t.needs.length?`<div class="mut small">依赖：${t.needs.map(esc).join('、')}</div>`:''}</td>
+  <td class=small>${esc(t.when)}</td><td class=small>${Object.entries(t.inputs).map(([k,v])=>`<code>--${esc(k)}</code>${v.required?'*':''} ${esc(v.desc)}`).join('<br>')||'无'}</td>
+  <td>${t.check?st(s)+`<div class="mut small">${s.checked?ago(s.checked)+(s.sec!=null?' · '+s.sec+' 秒':''):'每 '+t.check.every_hours+' 小时'}</div>${s.ok===false?`<div class="small" style="color:var(--bad)">${esc(s.msg||'')}</div>`:''}`:'<span class="mut small">没写样本</span>'}</td>
+  <td class=small>${c?`${ago(c.at)} · ${esc(c.by||'')} · ${c.ok?'成功':'失败'}${c.error?`<div class=mut>${esc(c.error)}</div>`:''}<div class=mut>共 ${s.calls||0} 次</div>`:'<span class=mut>没用过</span>'}</td>
+  <td>${t.check?`<button class=b style="white-space:nowrap" data-try="${esc(t.name)}">试一下</button>`:''}</td></tr>`}).join('')}</table>`
+  :`<div class="card"><h3>还没有工具</h3><p class=small>在工具箱目录里加一个文件夹，放一个 <code>tool.json</code>（写法见 docs/09-toolbox.md），再点“重新读取”。</p></div>`}`;
+ $('#tbre').onclick=async()=>{await post('api/tools/reload');load(true)};
+ document.querySelectorAll('[data-try]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='试跑中…';const r=await post('api/tools/'+encodeURIComponent(b.dataset.try)+'/check');b.textContent=r.ok?'能用 ✓':'不能用';load(true)});
+}
 async function evView(){const rows=await get('api/decisions'+(sub.ev?'?outcome='+sub.ev:''));
  $('#view').innerHTML=`<h2>评估的决定 <span class=q>最近 24 小时 ${rows.length} 个</span> ${segs('ev',[['','全部'],['accept','开工单'],['attach','交给已有工单'],['answer','直接回答'],['ignore','忽略'],['stop','停工单'],['inferred','推断候选'],['would_accept','本会开工单']])}</h2>
  ${rows.length?`<table><tr><th>时间</th><th>话题</th><th>决定</th><th>工单</th><th>说明</th></tr>${rows.map(d=>`<tr class=click data-thread="${esc(d.thread)}"><td class="mut small">${ago(d.at)}</td><td><code>${esc(d.thread)}</code></td><td>${esc(OT[d.outcome]||d.outcome)}${d.would_accept?' <span class="st working">本会开工单</span>':''}<div class="mut small">${d.triggers.length} 条消息${d.strength=='inferred'?' · 推断':''}</div></td><td>${d.ticket?'#'+d.ticket:'—'}</td><td>${esc(d.reason)}${(d.rule_assessments||[]).length?`<div class="mut small">${d.rule_assessments.map(a=>`${a.matched?'✓':'✗'} ${esc(a.rule_id)}：${esc(a.reason||'')}`).join('；')}</div>`:''}</td></tr>`).join('')}</table>`:'<div class="card mut">没有</div>'}`}
@@ -369,7 +385,7 @@ async function openThread(key){const d=await get('api/threads/'+encodeURICompone
  <h2>决定</h2>${d.decisions.length?d.decisions.map(x=>`<div class=small>${new Date(x.at*1000).toLocaleTimeString()} <b>${esc(OT[x.outcome]||x.outcome)}</b>${x.ticket?' #'+x.ticket:''} ${x.strength=='inferred'?' <span class="mut small">推断</span>':''}${x.would_accept?' <span class="st working">本会开工单</span>':''} <span class=mut>${esc(x.reason)}</span></div>`).join(''):'<div class="mut small">没有</div>'}`;
  if(!dlg.open)dlg.showModal()}
 document.addEventListener('click',async e=>{const t=e.target;
- const sg=t.closest('[data-seg]');if(sg){const[k,v]=sg.dataset.seg.split(':');sub[k]=v;return load()}
+ const sg=t.closest('[data-seg]');if(sg){const[k,v]=sg.dataset.seg.split(':');sub[k]=v;return load(true)}
  const st=t.closest('[data-stop]');if(st){if(!confirm('停止这个工单？之后话题里的消息不会再恢复它。'))return;const r=await post('api/tickets/'+st.dataset.stop+'/stop');if(r.error)alert(r.error);dlg.close();return load()}
  if(t.id=='wdgo'){const v=$('#wdin').value.trim();if(!v)return;const r=await post('api/watchdog',{text:v});$('#wdin').value='';alert(r.text||r.error);return load(true)}
  const sd=t.closest('[data-send]');if(sd){const inp=document.querySelector(`[data-ans="${sd.dataset.send}"]`);if(!inp.value.trim())return;const r=await post('api/tickets/'+sd.dataset.send+'/reply',{text:inp.value});if(r.error)alert(r.error);inp.value='';return load(true)}
@@ -377,6 +393,97 @@ document.addEventListener('click',async e=>{const t=e.target;
  const th=t.closest('[data-thread]');if(th){e.preventDefault();return openThread(th.dataset.thread)}
  const go=t.closest('[data-go]');if(go){const[tb,v]=go.dataset.go.split(':');tab=tb;sub[tb]=v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==tb));return load()}
  const fl=t.closest('[data-flow]');if(fl){const k=fl.dataset.flow;if(OT[k]){tab='ev';sub.ev=k}else{tab='th';sub.th='active'}document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==tab));return load()}});
+// ---- 维护：服务器上的文件和数据（经 root 维护助手；删除 = 移进回收站，能恢复；数据库只读 + 备份）
+const MT={sub:'disk',path:'',shown:false,big:null,sizes:{}};
+const fsz=b=>b==null?'—':b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':b<1073741824?(b/1048576).toFixed(1)+' MB':(b/1073741824).toFixed(2)+' GB';
+const fdt=t=>t?new Date(t*1000).toLocaleString():'';
+const mcall=(op,a)=>post('api/maint/call',{op,...(a||{})});
+async function mjob(op,a,fresh,onWait){let r=await post('api/maint/job',{op,...(a||{}),fresh:!!fresh});if(r.error)return r;if(r.done)return r.result;
+ onWait&&onWait();for(let i=0;i<1500;i++){await new Promise(s=>setTimeout(s,2000));let j;try{j=await get('api/maint/job/'+r.job)}catch(e){continue}if(j.done)return j.result}return{error:'等太久了'}}
+async function mdown(path){const r=await fetch(base+'api/maint/download?path='+encodeURIComponent(path),{headers:H()});
+ if(!r.ok){let m='下载失败';try{m=(await r.json()).error||m}catch(e){}return alert(m)}
+ const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=path.split('/').pop();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function mtrash(path){const name=path.split('/').pop();const t=prompt(`把「${path}」移进回收站？\n（不是删除：在“回收站”里可以原样恢复）\n\n确认请输入名字：${name}`);if(t==null)return false;
+ const r=await mcall('trash',{path,confirm:t.trim()});if(r.error){alert(r.error);return false}MT.big=null;return true}
+const mbox=(h)=>`<div id=mtbox>${h}</div>`;
+async function mtView(){MT.shown=true;const st=await get('api/maint/status');
+ const tabs=segs('mt',[['disk','磁盘'],['files','文件'],['db','数据库'],['bk','备份'],['trash','回收站'],['log','操作记录']]);
+ $('#view').innerHTML=`<h2>维护 <span class=q>youai888 服务器上的文件和数据 · 删除只是移进回收站 · 数据库只读，可以备份 · 每一步都记操作记录</span> ${tabs}</h2>
+ ${st.installed?'':`<div class=pbad><b>维护助手还没装好：</b>${esc(st.error||'')}</div>`}<div id=mtv class=mut>读取中……</div>`;
+ if(!st.installed)return $('#mtv').innerHTML=`<div class=card><p>维护页的所有操作都经过服务器上的“维护助手”（root 拥有，sudo 只放行它一个，规矩写死在助手里）。</p><p class=small>重新跑一次电脑上的 <code>部署到服务器.bat</code> 就会装上；说明见 <code>docs/10-maint.md</code>。</p></div>`;
+ return ({disk:mtDisk,files:mtFiles,db:mtDb,bk:mtBk,trash:mtTrash,log:mtLog})[sub.mt||'disk']()}
+async function mtDisk(fresh){$('#mtv').innerHTML='<span class=mut>在统计各目录占用（大目录要几十秒）……</span>';
+ const d=await mjob('disk',{},fresh);if(d.error)return $('#mtv').innerHTML=`<div class=err-msg>${esc(d.error)}</div>`;
+ const D=d.disk,pct=Math.round(D.used/(D.used+D.free)*100),col=pct>=90?'var(--bad)':pct>=80?'var(--warn)':'var(--ok)';
+ const dk=(d.docker||[]).map(x=>`<div class=row><span>${esc(x.Type)}</span><span>${esc(x.Size)} <span class="mut small">· 可回收 ${esc(x.Reclaimable)} · ${esc(x.TotalCount)} 个</span></span></div>`).join('');
+ $('#mtv').innerHTML=`<div class=grid>
+  <div class="card m"><h3>系统盘 /</h3><div class=big style="color:${col}">${pct}%</div><div class=bar><i style="width:${pct}%;background:${col}"></i></div>
+   <div class=row><span>已用</span><span>${fsz(D.used)}</span></div><div class=row><span>剩余</span><span>${fsz(D.free)}</span></div><div class=row><span>总共</span><span>${fsz(D.total)}</span></div></div>
+  <div class="card m"><h3>Docker</h3>${dk||'<div class="mut small">读不到 docker 的占用</div>'}<div class="mut small" style="margin-top:6px">清理镜像要在服务器上执行 <code>docker image prune</code>（维护页不做清理，避免误删线上镜像）</div></div>
+  <div class="card m"><h3>日志和回收站</h3><div class=row><span>systemd 日志</span><span class=small>${esc((d.journal||'').replace(/^.*take up /,'').replace(/ in the file system\.?/,''))||'—'}</span></div>
+   <div class=row><span>回收站</span><a data-mt=trash>${fsz(d.trash)}</a></div><div class="mut small" style="margin-top:6px">回收站里的东西还占着盘：确认不要了，去“回收站”彻底删除才会腾出空间</div></div></div>
+ <h2>各目录占用 <button class=b id=mtre>重新统计</button></h2>
+ <table><tr><th>目录</th><th>用途</th><th>大小</th><th></th></tr>${d.roots.map(r=>`<tr class=click data-cd="${esc(r.path)}"><td><code>${esc(r.path)}</code></td><td>${esc(r.label)}</td><td>${fsz(r.size)}</td><td class="mut small">打开 →</td></tr>`).join('')}</table>
+ <h2>大文件 <span class=q>可回收目录里 ≥ 100 MB 的文件</span> <button class=b id=mtbig>${MT.big?'重新找':'找一找'}</button></h2><div id=mtbigv>${MT.big?bigTable(MT.big):'<span class="mut small">点“找一找”（要扫一遍磁盘，几十秒）</span>'}</div>`;
+ $('#mtre').onclick=()=>mtDisk(true);
+ $('#mtbig').onclick=async()=>{$('#mtbigv').innerHTML='<span class=mut>在找……</span>';const r=await mjob('big',{min_mb:100},true);if(r.error)return $('#mtbigv').innerHTML=`<span class=err-msg>${esc(r.error)}</span>`;MT.big=r;$('#mtbigv').innerHTML=bigTable(r)}}
+const bigTable=r=>r.files.length?`<table><tr><th>文件</th><th>大小</th><th>改于</th><th></th></tr>${r.files.map(f=>`<tr><td><code class=small>${esc(f.path)}</code></td><td>${fsz(f.size)}</td><td class="mut small">${fdt(f.mtime)}</td>
+ <td style="white-space:nowrap"><button class=b data-cd="${esc(f.path.replace(/\/[^/]+$/,'')||'/')}">所在目录</button> <button class=b data-dl="${esc(f.path)}">下载</button> <button class="b danger" data-tr="${esc(f.path)}">移进回收站</button></td></tr>`).join('')}</table>`:'<div class="quiet">没有超过 100 MB 的文件</div>';
+async function mtFiles(){if(!MT.path){const r=await mcall('roots');if(r.error)return $('#mtv').innerHTML=`<div class=err-msg>${esc(r.error)}</div>`;
+  return $('#mtv').innerHTML=`<p class="mut small">能管的目录（rw = 能移进回收站；ro = 只能看）。受保护的文件（口令、私钥、.env 之类）只显示名字。</p><table><tr><th>目录</th><th>用途</th><th>权限</th></tr>${r.roots.map(x=>`<tr class=click data-cd="${esc(x.path)}"><td><code>${esc(x.path)}</code></td><td>${esc(x.label)}</td><td>${x.mode=='rw'?'<span class="st working">rw</span>':'<span class=st>ro</span>'}</td></tr>`).join('')}</table>`}
+ const r=await mcall('ls',{path:MT.path});if(r.error){MT.path='';return $('#mtv').innerHTML=`<div class=err-msg>${esc(r.error)}</div><p><button class=b data-cd="">回到目录列表</button></p>`}
+ const segs_=r.path.split('/').filter(Boolean),crumbs=['<a data-cd="">全部</a>',...segs_.map((s,i)=>`<a data-cd="/${esc(segs_.slice(0,i+1).join('/'))}">${esc(s)}</a>`)].join(' / ');
+ const SZ=MT.sizes[r.path]||{},rw=r.mode=='rw';
+ $('#mtv').innerHTML=`<div class=card style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>${crumbs}</span><span class="st ${rw?'working':''}">${r.mode}</span><span class="mut small">${r.entries.length} 项${r.truncated?'（只显示前 3000）':''}</span>
+  <span style="margin-left:auto"><button class=b id=mtsz>算各子目录大小</button></span></div>
+ ${r.entries.length?`<table><tr><th>名字</th><th>大小</th><th>改于</th><th>属主 / 权限</th><th></th></tr>${r.entries.map(x=>{const p=(r.path=='/'?'':r.path)+'/'+x.name,sz=x.type=='dir'?SZ[x.name]:x.size;
+  return `<tr ${x.type=='dir'&&!x.protected?`class=click data-cd="${esc(p)}"`:''}><td>${x.type=='dir'?'📁':x.type=='link'?'🔗':'📄'} ${esc(x.name)}${x.target?` <span class="mut small">→ ${esc(x.target)}</span>`:''}${x.protected?' <span class=tag>受保护</span>':''}</td>
+  <td>${fsz(sz)}</td><td class="mut small">${fdt(x.mtime)}</td><td class="mut small"><code>${esc(x.mode)}</code> ${esc(x.owner)}</td>
+  <td style="white-space:nowrap">${x.protected?'':`${x.type=='file'?`<button class=b data-pv="${esc(p)}">看</button> <button class=b data-dl="${esc(p)}">下载</button> `:''}${rw?`<button class="b danger" data-tr="${esc(p)}">回收站</button>`:''}`}</td></tr>`}).join('')}</table>`:'<div class="card mut">空目录</div>'}`;
+ $('#mtsz').onclick=async()=>{$('#mtsz').textContent='统计中……';$('#mtsz').disabled=true;const s=await mjob('size',{path:r.path});if(s.error){alert(s.error);return mtFiles()}
+  MT.sizes[r.path]=Object.fromEntries(s.children.map(c=>[c.name,c.size]));mtFiles()}}
+async function mtPreview(path,tail){const r=await mcall('read',{path,tail:!!tail});$('#dt').textContent=path.split('/').pop();
+ $('#ds').innerHTML=r.error?'':`<span class="mut small">${fsz(r.size)}</span>`;
+ $('#dbody').innerHTML=r.error?`<p class=err-msg>${esc(r.error)}</p>`:r.binary?`<p class=mut>二进制文件，不能预览。</p><p><button class=b data-dl="${esc(path)}">下载</button></p>`:
+  `<p class="mut small"><code>${esc(r.path)}</code>${r.truncated?` · 只显示${r.tail?'最后':'前'} 256 KB`:''}${r.masked?' · 看起来像口令的值已经打码（***）':''}</p>
+  <p>${r.truncated?`<button class=b data-pvt="${esc(path)}" data-tail=${r.tail?0:1}>${r.tail?'看开头':'看末尾（日志用这个）'}</button> `:''}<button class=b data-dl="${esc(path)}">下载原文件</button></p>
+  <pre class=small style="white-space:pre-wrap;word-break:break-all;background:#f6f5f1;padding:10px;border-radius:8px;max-height:60vh;overflow:auto">${esc(r.text)}</pre>`;
+ if(!dlg.open)dlg.showModal();if(r.tail){const pre=$('#dbody pre');pre&&(pre.scrollTop=pre.scrollHeight)}}
+const KIND={postgres:'Postgres',redis:'Redis',sqlite:'SQLite'};
+async function mtDb(fresh){$('#mtv').innerHTML='<span class=mut>在找服务器上的数据库……</span>';const r=await mjob('db_list',{},fresh);if(r.error)return $('#mtv').innerHTML=`<div class=err-msg>${esc(r.error)}</div>`;
+ $('#mtv').innerHTML=`<p class="mut small">只读：能看大小、表和行数，能做备份（存到 <code>/var/backups/opc</code>，在“备份”页下载）。不能在网页上改数据或从备份恢复：恢复要在服务器上手动做，见 docs/10-maint.md。 <button class=b id=mtdbre>重新扫描</button></p>
+ ${r.errors.length?`<div class=pbad style="background:#fff4e5;border-color:#f0d2a8">${r.errors.map(esc).join('<br>')}</div>`:''}
+ <table><tr><th>类型</th><th>数据库</th><th>在哪</th><th>大小</th><th></th></tr>${r.dbs.map(d=>`<tr><td><span class=st>${KIND[d.kind]}</span></td><td><b>${esc(d.name)}</b>${d.keys!=null?` <span class="mut small">${d.keys} 个 key</span>`:''}</td>
+  <td class=small><code>${esc(d.container||d.path)}</code></td><td>${fsz(d.size)}${d.kind=='redis'?' <span class="mut small">内存</span>':''}</td>
+  <td style="white-space:nowrap"><button class=b data-tb="${esc(d.id)}" data-nm="${esc(d.name)}">看表</button> <button class="b pri" data-bk="${esc(d.id)}">备份</button></td></tr>`).join('')}</table>`;
+ $('#mtdbre').onclick=()=>mtDb(true)}
+async function mtTables(id,name){$('#dt').textContent=name;$('#ds').innerHTML='';$('#dbody').innerHTML='<p class=mut>读取中……</p>';if(!dlg.open)dlg.showModal();
+ const r=await mcall('db_tables',{db:id});$('#dbody').innerHTML=r.error?`<p class=err-msg>${esc(r.error)}</p>`:`<p class="mut small">${r.tables.length} 张表${r.tables.some(t=>t.estimate)?' · 行数是 Postgres 的统计估计值':''}</p>
+ <table><tr><th>表</th><th>行数</th>${r.tables.some(t=>t.size!=null)?'<th>大小</th>':''}</tr>${r.tables.map(t=>`<tr><td><code>${esc(t.name)}</code></td><td>${t.rows==null?esc(t.error||'—'):t.rows.toLocaleString()}</td>${t.size!=null?`<td>${fsz(t.size)}</td>`:''}</tr>`).join('')}</table>`}
+async function mtBk(){const r=await mcall('backups');if(r.error)return $('#mtv').innerHTML=`<div class=err-msg>${esc(r.error)}</div>`;
+ $('#mtv').innerHTML=`<p class="mut small">目录 <code>${esc(r.dir)}</code>（只有 root 能读）· ${r.files.length} 个 · 共 ${fsz(r.total)}。在“数据库”页点“备份”新做一份；旧的不会自动删，不要了就移进回收站。</p>
+ ${r.files.length?`<table><tr><th>备份文件</th><th>大小</th><th>时间</th><th></th></tr>${r.files.map(f=>`<tr><td><code class=small>${esc(f.name)}</code></td><td>${fsz(f.size)}</td><td class="mut small">${fdt(f.mtime)}</td>
+  <td style="white-space:nowrap"><button class=b data-dl="${esc(f.path)}">下载</button> <button class="b danger" data-tr="${esc(f.path)}">回收站</button></td></tr>`).join('')}</table>`:'<div class="card mut">还没有备份</div>'}`}
+async function mtTrash(){const r=await mcall('trash_list');if(r.error)return $('#mtv').innerHTML=`<div class=err-msg>${esc(r.error)}</div>`;
+ $('#mtv').innerHTML=`<p class="mut small">${r.items.length} 项 · 共 ${fsz(r.total)}。恢复 = 放回原位置（原权限、原属主）；彻底删除才真正腾出空间，删了就找不回来。</p>
+ ${r.items.length?`<table><tr><th>原位置</th><th>大小</th><th>移入时间</th><th></th></tr>${r.items.map(i=>`<tr><td>${i.type=='dir'?'📁':'📄'} <code class=small>${esc(i.path)}</code></td><td>${fsz(i.size)}</td><td class="mut small">${fdt(i.at)}</td>
+  <td style="white-space:nowrap"><button class=b data-rs="${esc(i.id)}">恢复</button> <button class="b danger" data-pg="${esc(i.id)}" data-nm="${esc(i.name)}">彻底删除</button></td></tr>`).join('')}</table>`:'<div class="quiet">回收站是空的</div>'}`}
+const MOP={trash:'移进回收站',restore:'恢复',purge:'彻底删除',backup:'备份',cat:'下载'};
+async function mtLog(){const r=await mcall('audit',{n:200});if(r.error)return $('#mtv').innerHTML=`<div class=err-msg>${esc(r.error)}</div>`;
+ $('#mtv').innerHTML=`<p class="mut small">会改东西的操作和下载都记在服务器的 <code>/var/log/opc-maint.log</code>（被拒的也记）。</p>
+ ${r.items.length?`<table><tr><th>时间</th><th>操作</th><th>对象</th><th>结果</th></tr>${r.items.map(i=>`<tr><td class="mut small">${fdt(i.at)}</td><td>${esc(MOP[i.op]||i.op)}</td><td><code class=small>${esc(i.path)}</code></td><td>${i.ok?'<span style="color:var(--ok)">成功</span>':`<span style="color:var(--bad)">没做</span> <span class="mut small">${esc(i.detail)}</span>`}</td></tr>`).join('')}</table>`:'<div class="card mut">还没有记录</div>'}`}
+document.addEventListener('click',async e=>{if(tab!='mt'&&!dlg.open)return;const t=e.target;
+ const g=t.closest('[data-mt]');if(g){sub.mt=g.dataset.mt;return load(true)}
+ const cd=t.closest('[data-cd]');if(cd){e.preventDefault();MT.path=cd.dataset.cd;sub.mt='files';if(dlg.open)dlg.close();return load(true)}
+ const pv=t.closest('[data-pv]');if(pv)return mtPreview(pv.dataset.pv,false);
+ const pvt=t.closest('[data-pvt]');if(pvt)return mtPreview(pvt.dataset.pvt,pvt.dataset.tail=='1');
+ const dl=t.closest('[data-dl]');if(dl){dl.disabled=true;await mdown(dl.dataset.dl);dl.disabled=false;return}
+ const tr=t.closest('[data-tr]');if(tr){if(await mtrash(tr.dataset.tr)){if(sub.mt=='disk'){MT.big&&(MT.big.files=MT.big.files.filter(f=>f.path!=tr.dataset.tr))}return load(true)}return}
+ const tb=t.closest('[data-tb]');if(tb)return mtTables(tb.dataset.tb,tb.dataset.nm);
+ const bk=t.closest('[data-bk]');if(bk){bk.disabled=true;bk.textContent='备份中……';const r=await mjob('backup',{db:bk.dataset.bk});bk.disabled=false;bk.textContent='备份';
+  if(r.error)return alert('备份失败：'+r.error);if(confirm(`备份好了：${r.file}\n${fsz(r.size)} · 用了 ${r.sec} 秒\n\n去“备份”页看？`)){sub.mt='bk';load(true)}return}
+ const rs=t.closest('[data-rs]');if(rs){const r=await mcall('restore',{id:rs.dataset.rs});alert(r.error||'已经放回：'+r.path);return load(true)}
+ const pg=t.closest('[data-pg]');if(pg){const v=prompt(`彻底删除后找不回来。\n确认请输入原来的名字：${pg.dataset.nm}`);if(v==null)return;const r=await mcall('purge',{id:pg.dataset.pg,confirm:v.trim()});if(r.error)alert(r.error);return load(true)}});
 load();
 </script>
 </body>

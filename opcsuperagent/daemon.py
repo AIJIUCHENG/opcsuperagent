@@ -51,6 +51,7 @@ class Agent:
         self.opener = opener                    # 测试时可以换成进程内调用
         self.stopped = threading.Event()
         self.stats = {"jobs": 0, "errors": 0}
+        self.tool_cmd = ""                      # 调工具箱的命令（本机的 python + 配置目录），替换提示词里的 {opc-tool}
 
     def call(self, path, payload, timeout=40):
         payload = {"device": self.device, **payload}
@@ -79,7 +80,8 @@ class Agent:
             self.call("/done", {"job": job.get("job"), "result": {"text": "", "session": None, "error": "执行端拒收：" + why, "limited": False}})
             return True
         self.stats["jobs"] += 1
-        run = self.executor.start(job["prompt"], job.get("session"), job.get("role", "worker"))
+        prompt = job["prompt"].replace("{opc-tool}", self.tool_cmd or "（这台执行端没配工具命令，先别用工具）")
+        run = self.executor.start(prompt, job.get("session"), job.get("role", "worker"))
         while not run.done.wait(self.poll_every):
             try:
                 p = self.call("/poll", {"job": job["job"]})

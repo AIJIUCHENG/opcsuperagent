@@ -29,12 +29,17 @@ DEFAULTS = {
         "cwd": "",                                # 执行器只在这个目录里干活
         "slots": 1,
         "roles": ["worker", "router"],
+        "read_dirs": [],                          # 工作目录以外，执行器还能读的目录（本机配置，云端改不了；不要放口令所在的 opc-config）
     },
     "policy": {
         "accept_mode": "observe",                 # off / observe（推断只记录）/ auto
         "allowed": [],                            # 允许发起工作的人（默认就是 owner）
         "rules": [],                              # 团队规则：[{id, name, instruction, speculative}]
     },
+    "events": {                                   # 事件入口 POST /event（口令 OPC_EVENT_TOKEN）：项目、脚本、监控发来的事
+        "sources": {},                            # {来源: {"label": 显示名, "request": 这类事件来了要做什么（常设请求）}}
+    },
+    "tools": {"dir": "./tools"},                  # 工具箱：一个工具一个文件夹（tool.json），云端读这里
     "watchdog": {"enabled": True, "run_warn_s": 1200, "run_max_s": 2400, "max_retries": 2, "remind_after_s": 14400},
     "channels": {                                 # 现在只有网页聊天；飞书、GitHub 先留位置
         "web": {"enabled": True},
@@ -50,7 +55,7 @@ EXAMPLE_RULES = [
      "speculative": False},
 ]
 
-SECRET_KEYS = ("OPC_OWNER_TOKEN", "OPC_AGENT_TOKEN")
+SECRET_KEYS = ("OPC_OWNER_TOKEN", "OPC_AGENT_TOKEN", "OPC_EVENT_TOKEN")   # 事件口令可选：登记了事件来源才要
 
 
 def merge(base, over):
@@ -141,6 +146,10 @@ class Config:
         s = self.data["server"]
         return (s["public_url"] or f"http://{'127.0.0.1' if s['host'] in ('0.0.0.0', '') else s['host']}:{s['port']}").rstrip("/")
 
+    def tools_dir(self):
+        d = self.data["tools"]["dir"]
+        return d if os.path.isabs(d) else os.path.normpath(os.path.join(os.path.dirname(self.dir), d))
+
     def agent_cwd(self):
         return self.data["agent"]["cwd"] or os.getcwd()
 
@@ -193,12 +202,24 @@ def problems(cfg):
             out.append(("error", "agent.executor 只能是 claude / mock"))
         if not os.path.isdir(cfg.agent_cwd()):
             out.append(("error", f"执行端工作目录不存在：{cfg.agent_cwd()}"))
+        conf = os.path.normcase(os.path.abspath(cfg.dir))
+        for rd in d["agent"].get("read_dirs") or []:
+            a = os.path.normcase(os.path.abspath(rd))
+            if not os.path.isdir(rd):
+                out.append(("warn", f"agent.read_dirs 里的目录不存在，会跳过：{rd}"))
+            elif conf == a or conf.startswith(a.rstrip("\\/") + os.sep):
+                out.append(("error", f"agent.read_dirs 不能包含配置目录（里面有口令）：{rd}"))
         if role == "agent" and not d["server"]["public_url"]:
             out.append(("error", "只做执行端时要填云端地址 server.public_url"))
     if d["policy"]["accept_mode"] not in ("off", "observe", "auto"):
         out.append(("error", "policy.accept_mode 只能是 off / observe / auto"))
     if d["policy"]["accept_mode"] == "auto" and not d["policy"]["rules"]:
         out.append(("warn", "接单模式是 auto 但没有规则：推断候选一律不开工单（只处理明确请求）"))
+    for name, src in (d["events"]["sources"] or {}).items():
+        if not isinstance(src, dict) or not str(src.get("request", "")).strip():
+            out.append(("error", f"事件来源 {name} 要写 request：这类事件来了要做什么"))
+    if d["events"]["sources"] and role in ("local", "cloud") and not cfg.secrets.get("OPC_EVENT_TOKEN"):
+        out.append(("warn", "登记了事件来源但没有 OPC_EVENT_TOKEN：事件入口不会打开"))
     for name, ch in d["channels"].items():
         if name != "web" and ch.get("enabled"):
             out.append(("warn", f"信道 {name} 还没实现，先忽略"))

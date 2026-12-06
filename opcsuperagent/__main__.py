@@ -8,6 +8,7 @@
   panel-demo       模拟流量驱动的面板（不调模型，不需要配置）：http://127.0.0.1:8797/
   site             设计网页（含在线演示、模拟面板、代码浏览）：http://127.0.0.1:8796/
   test             跑验收测试
+  tool             调工具箱里的工具（执行端上用）：tool 列出全部 · tool 名字 --参数 值 [--ticket 工单号]
 
 所有命令都可以加 --config 目录（默认 ./opc-config）。"""
 import argparse
@@ -56,10 +57,22 @@ def cmd_doctor(a):
     return 0 if ok else 1
 
 
+def read_dirs(cfg):
+    """工作目录以外执行器能读的目录（--add-dir）：只认本机配置 agent.read_dirs，跳过不存在的和含配置目录（口令）的。"""
+    conf = os.path.normcase(os.path.abspath(cfg.dir))
+    out = []
+    for d in cfg.data["agent"].get("read_dirs") or []:
+        a = os.path.abspath(d)
+        n = os.path.normcase(a)
+        if os.path.isdir(a) and not (conf == n or conf.startswith(n.rstrip("\\/") + os.sep)):
+            out.append(a)
+    return out
+
+
 def make_executor(cfg):
     if cfg.executor() == "claude":
         from .executors.claude_code import ClaudeCodeExecutor
-        return ClaudeCodeExecutor(cwd=os.path.abspath(cfg.agent_cwd()))
+        return ClaudeCodeExecutor(cwd=os.path.abspath(cfg.agent_cwd()), allow_bash=[tool_command(cfg)], add_dirs=read_dirs(cfg))
     from .executors.mock import MockExecutor
     return MockExecutor(work_seconds=(2, 6), think_seconds=(0.5, 1.5))
 
@@ -77,6 +90,7 @@ def start_agent(cfg, server=None):
             if i == 29:
                 raise SystemExit(f"连不上云端 {server or cfg.server_url()}：{ex}")
             time.sleep(1)
+    agent.tool_cmd = tool_command(cfg)
     print(f"执行端 {agent.device} 已连上 {server or cfg.server_url()}：执行器 {cfg.executor()}，工作目录 {cfg.agent_cwd()}，并发 {ag['slots']}", flush=True)
     return agent
 
@@ -144,6 +158,73 @@ def cmd_site(a):
     serve(a.port)
 
 
+def tool_command(cfg):
+    """执行器在工作目录里调工具箱的命令，尽量短、不带引号和盘符（Claude Code 按命令前缀放行，见 ClaudeCodeExecutor.allow_bash）：
+    PATH 里有同一个 python 就只写 python；启动脚本写相对工作目录的路径；配置目录是默认的就不写。"""
+    py = sys.executable
+    if os.path.basename(py).lower() == "pythonw.exe":    # 后台用 pythonw 跑的：换成有输出的 python.exe
+        alt = os.path.join(os.path.dirname(py), "python.exe")
+        py = alt if os.path.exists(alt) else py
+    name = os.path.splitext(os.path.basename(py))[0]
+    found = shutil.which(name)
+    if found and os.path.normcase(os.path.realpath(found)) == os.path.normcase(os.path.realpath(py)):
+        py = name
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    script = os.path.join(here, "scripts", "opc_tool.py")
+    try:
+        script = os.path.relpath(script, os.path.abspath(cfg.agent_cwd()))
+    except ValueError:                                  # 不在同一个盘：只能写完整路径
+        pass
+    q = lambda p: f'"{p}"' if " " in p else p
+    out = f"{q(py.replace(os.sep, '/'))} {q(script.replace(os.sep, '/'))}"
+    if os.path.normcase(cfg.dir) != os.path.normcase(os.path.join(here, "opc-config")):
+        out += f" --config {q(cfg.dir.replace(os.sep, '/'))}"
+    return out + " tool"
+
+
+def cmd_tool(a):
+    import json
+    import urllib.error
+    import urllib.request
+    cfg = Config(a.config)
+    tok = cfg.secrets.get("OPC_AGENT_TOKEN")
+    if not tok:
+        print("这台电脑没有执行端口令 OPC_AGENT_TOKEN")
+        return 1
+    rest, inputs, ticket = list(a.args), {}, 0
+    name = rest.pop(0) if rest and not rest[0].startswith("--") else ""
+    while rest:
+        k = rest.pop(0)
+        if not k.startswith("--") or not rest:
+            print(f"参数写法：--名字 值（{k} 不对）")
+            return 1
+        v = rest.pop(0)
+        if k == "--ticket":
+            ticket = v
+        else:
+            inputs[k[2:]] = v
+    base = (cfg.server_url() if cfg.data["role"] == "agent" else f"http://127.0.0.1:{cfg.data['server']['port']}") + "/agent/tools"
+    from urllib.parse import quote
+    req = urllib.request.Request(base + ("/" + quote(name) if name else ""), json.dumps(
+        {"device": cfg.device(), "inputs": inputs, "ticket": ticket}).encode(), method="POST",
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + tok})
+    try:
+        with urllib.request.urlopen(req, timeout=660) as r:
+            res = json.loads(r.read())
+    except (urllib.error.URLError, OSError) as ex:
+        print(f"连不上中台：{ex}")
+        return 1
+    if not name:
+        print("\n".join(res.get("tools") or ["（工具箱里还没有工具）"]))
+        return 0
+    if res.get("output"):
+        print(res["output"])
+    if not res.get("ok"):
+        print("失败：" + (res.get("error") or ""), file=sys.stderr)
+        return 1
+    return 0
+
+
 def cmd_test(a):
     import unittest
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -186,6 +267,9 @@ def main(argv=None):
     p.add_argument("--port", type=int, default=8796)
     p.set_defaults(fn=cmd_site)
     sub.add_parser("test", help="跑验收测试").set_defaults(fn=cmd_test)
+    p = sub.add_parser("tool", help="调工具箱里的工具")
+    p.add_argument("args", nargs=argparse.REMAINDER)
+    p.set_defaults(fn=cmd_tool)
     a = ap.parse_args(argv)
     if not a.cmd:
         print(__doc__)

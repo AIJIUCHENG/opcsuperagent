@@ -117,6 +117,23 @@ class FeishuChannel(Channel):
             threading.Thread(target=self._send, args=(target, text), daemon=True).start()
         return ref
 
+    def notify_owner(self, text):
+        """私信 owner（事件信道用）：没有填 owner 的 open_id 就不发。"""
+        if self.owner_open_id:
+            threading.Thread(target=self._dm, args=(self.owner_open_id, text), daemon=True).start()
+
+    def _dm(self, open_id, text):
+        try:
+            r = self.post(f"{self.api}/im/v1/messages?receive_id_type=open_id",
+                          {"receive_id": open_id, "msg_type": "text", "content": json.dumps({"text": text}, ensure_ascii=False)}, self.token())
+            if r.get("code") not in (0, None):
+                raise RuntimeError(f"飞书返回 {r.get('code')}：{r.get('msg')}")
+            with self.lock:
+                self.stats["replies"] += 1
+                self.stats["last_reply"] = time.time()
+        except Exception as ex:                          # noqa: BLE001
+            self._err(f"给你发飞书私信失败：{ex}")
+
     def _send(self, message_id, text):
         try:
             r = self.post(f"{self.api}/im/v1/messages/{message_id}/reply",

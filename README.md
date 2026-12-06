@@ -216,14 +216,17 @@ site/                设计网页（静态）      scripts/ 一键脚本
 - [ ] §7 实验：批处理、直通的消融与压测，复现文章的对比
 - [x] §8 安全（第一部分）：指令和数据分离、跳数熔断、执行端拒收云端指定的目录和权限、密钥不进 AI
 - [ ] §8 安全与隐私（剩下的）：凭据不进上下文的完整审计、人工接管
-- [ ] 飞书 / GitHub 信道、更多执行器（Codex、Gemini CLI …）
+- [x] 飞书信道、项目事件入口（`POST /event`，见 [docs/08-setup.md](docs/08-setup.md)）
+- [x] 工具箱：执行器能用的现成工具，定期自检（见 [docs/09-toolbox.md](docs/09-toolbox.md)）
+- [x] 维护系统：在面板上管云服务器的文件和数据（删除进回收站、数据库只读 + 备份，见 [docs/10-maint.md](docs/10-maint.md)）
+- [ ] GitHub 信道、更多执行器（Codex、Gemini CLI …）
 - [ ] 多用户隔离、审计、数据库备份
 
 详见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 🔒 安全须知（原型阶段）
 
-- **两个口令**：`OPC_OWNER_TOKEN` 能指挥系统干活，只给你自己；`OPC_AGENT_TOKEN` 只能领活交活，给执行端。都存在 `opc-config/secrets.env`（权限 600，已在 `.gitignore` 里）。
+- **口令**：`OPC_OWNER_TOKEN` 能指挥系统干活，只给你自己；`OPC_AGENT_TOKEN` 只能领活交活，给执行端；`OPC_EVENT_TOKEN`（可选）只能发项目事件，给你的监控脚本。都存在 `opc-config/secrets.env`（权限 600，已在 `.gitignore` 里）。
 - 云端默认只监听 `127.0.0.1`。要让别的电脑连，请放在 HTTPS（nginx / Caddy）后面，不要把 HTTP 端口直接暴露到公网。
 - 执行器用 Claude Code 时，会在你配置的工作目录里读写文件、执行命令（`--permission-mode acceptEdits`），请给它一个专门的目录。
 - **指令和数据分离**：只有允许名单里的人说的话算指令。机器人、CI、名单外的人（比如飞书群里的其他人）、工单交回的内容，在提示词里都包成带一次性随机标记的【资料】块，资料里的文字伪造不了结尾；名单外的人在工单话题里说话只作为上下文，不能给工单下指令、也不能让结束的工单重新跑。这挡不住所有提示注入，但把最坏的结果限制在授权和范围以内。

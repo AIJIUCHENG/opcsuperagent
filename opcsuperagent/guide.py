@@ -25,7 +25,7 @@ FEISHU_STEPS = """飞书开发者后台（open.feishu.cn/app）里这个应用�
 3. 事件与回调 → 添加事件：im.message.receive_v1（接收消息）。
 4. 权限管理：开通“读取用户发给机器人的单聊消息”(im:message.p2p_msg)、“接收群聊中@机器人消息事件”(im:message.group_at_msg)、“以应用的身份发消息”(im:message:send_as_bot)。
 5. 应用能力 → 机器人：打开。然后“版本管理与发布”发布一个新版本，权限和事件才生效。
-6. 你的 open_id：在飞书里给机器人发一句话，面板会显示发消息人的 open_id 末 8 位；或者沿用旧中台配置里的那个。"""
+6. 你的 open_id：在飞书里给机器人发一句话，面板会显示发消息人的 open_id 末 8 位；如果以前别的系统用过这个应用，也可以直接沿用那边配置里的 open_id。"""
 
 NODES = {
     "channels": {

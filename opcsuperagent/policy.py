@@ -34,6 +34,7 @@ class SourcePolicy:
     receive_all: set = field(default_factory=set)        # 接收全部消息的范围（否则只收对着 Agent 的）
     admission: dict = field(default_factory=dict)        # {范围: {格子: 选择}}，没写的用默认
     ignore_patterns: list = field(default_factory=list)  # 程序层直接丢掉的消息（正则），如“收到”“+1”
+    standing: dict = field(default_factory=dict)         # 常设请求 {事件来源: owner 写的话}：这类事件来了要做什么（配置里的 events）
 
     def cell(self, scope, name):
         v = (self.admission.get(scope) or {}).get(name) or ADMISSION_DEFAULTS[name]
@@ -81,6 +82,8 @@ def gate(policy: Policy, t):
             return None, "ignore_pattern"
     receive_all = t.scope in sp.receive_all or t.scope == "dm"
     if not t.is_person:
+        if t.actor in sp.standing:                       # 登记过的事件来源：owner 预先说好了这类事要做什么，算明确请求
+            return "explicit", "standing"              # 事件内容本身仍是资料（trusted 为假），常设请求另外给总管和执行器
         if t.actor in sp.bots and (t.addressed or receive_all):
             strength = "inferred"
         else:
