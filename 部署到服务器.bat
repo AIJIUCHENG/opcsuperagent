@@ -14,8 +14,9 @@ if not exist "%USERPROFILE%\.ssh\youai888_deploy" (
 )
 if not exist "%USERPROFILE%\.ssh\youai888_deploy" set "TARGET=%SRVUSER%@youai888.top"
 if exist "opc-config\server\opcsuperagent" rmdir /s /q "opc-config\server\opcsuperagent"
+rem 只传公开仓库里该有的东西；本机运维文件（日志、盘点、令牌说明、portal）不上服务器。
 if exist "opc-config\server\app" rmdir /s /q "opc-config\server\app"
-robocopy "%~dp0." "%~dp0opc-config\server\app" /E /XD opc-config opc-data .git __pycache__ _to_delete /XF "部署到服务器.bat" "安装执行端.bat" "卸载执行端.bat" run_agent.pyw /NFL /NDL /NJH /NJS /NP >nul
+robocopy "%~dp0." "%~dp0opc-config\server\app" /E /XD opc-config opc-data .git __pycache__ _to_delete portal /XF "部署到服务器.bat" "安装执行端.bat" "卸载执行端.bat" run_agent.pyw *.txt *.log *.bak-* *.cfg 10-agent-tokens.md "服务器登录.bat" "盘点服务器.bat" "盘点工具接口.bat" "部署门户.bat" "部署统一接口.bat" /NFL /NDL /NJH /NJS /NP >nul
 if errorlevel 8 (echo 打包失败，截图给 cc & pause & exit /b 1)
 echo.
 echo [1/2] 上传部署包……（第一次连接会自动信任服务器）
